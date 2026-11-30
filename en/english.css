@@ -14,3 +14,16 @@
 .sheet h2 { font-size: 22px; }
 .c-msg { overflow-wrap: anywhere; }
 .nametag { font-size: 15px; }
+
+/* Reserve separate vertical space for the heading, tubes, and launch button. */
+.depot {
+  height: 184px;
+  display: grid;
+  grid-template-rows: 40px 76px 1fr;
+}
+.depot-head { align-content: start; min-height: 0; }
+.depot-row { height: 76px; min-height: 0; align-items: flex-start; }
+.depot-row .dp { min-height: 66px; justify-content: flex-start; }
+.depot-row .dp-name { flex: none; line-height: 16px; }
+.frame, .sprites { bottom: calc(196px + var(--sb)); }
+.say { bottom: calc(206px + var(--sb) + 142px * var(--k)); }
