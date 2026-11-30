@@ -1,7 +1,7 @@
-.drift { animation: wind 16s ease-in-out infinite alternate; }
-.layer-0 { --travel:16px; animation-delay:-3s; }
-.layer-1 { --travel:12px; animation-delay:-10s; animation-duration:19s; }
-.layer-2 { --travel:18px; animation-delay:-7s; animation-duration:23s; }
+.drift { animation: wind 4.5s ease-in-out infinite alternate; }
+.layer-0 { --travel:18px; animation-delay:-0.9s; }
+.layer-1 { --travel:16px; animation-delay:-2s; animation-duration:5.5s; }
+.layer-2 { --travel:20px; animation-delay:-1.7s; animation-duration:6.5s; }
 @keyframes wind { from { translate:calc(var(--offset, 0px) - var(--travel)) var(--drop, 0px); } to { translate:calc(var(--offset, 0px) + var(--travel)) var(--drop, 0px); } }
 .sky-touch { position:absolute; inset:12px 12px calc(196px + var(--sb)); z-index:1; overflow:hidden; border:0; background:transparent; cursor:crosshair; padding:0; }
 .sky-touch:focus-visible { outline:2px dashed #e8a93a; outline-offset:-5px; }
