@@ -159,22 +159,25 @@
     const $ = (s) => document.querySelector(s);
     const stage = $('#stage'), cv = $('#fx'), ctx = cv.getContext('2d');
     const embedded = window.self !== window.top;
-    const st = { view: 'owner', after: false, items: [], owner: 'Zhou' };
+    const guided = embedded && new URLSearchParams(location.search).has('guided');
+    stage.classList.toggle('guided', guided);
+    const st = { view: guided ? 'friend' : 'owner', after: false, items: [], owner: 'Zhou' };
     const mk = (k) => ({ name: SAMPLES[k % 10][0], msg: SAMPLES[k % 10][1], ink: k % T.inks.length, shape: SHAPES[k % 3] });
     const seed = (n) => { st.items = []; for (let k = 0; k < n; k++) st.items.push(mk(k)); };
-    seed(+new URLSearchParams(location.search).get('n') || 6);
+    seed(guided ? 0 : (+new URLSearchParams(location.search).get('n') || 6));
 
     stage.insertAdjacentHTML('beforeend', `
       <div class="sheet-wrap" id="sheetWrap" hidden><div class="sheet">
+        <button type="button" class="sheet-close" id="sheetClose" aria-label="Close wish form">×</button>
         <h2>${T.sheetTitle || 'Leave a firework'}</h2>
         <div class="row"><label>${T.inkLabel || 'Color'}</label><div class="inks" id="inks"></div></div>
         <div class="row"><label>Shape</label><div class="shapes" id="shapes"></div></div>
         <div class="quick" id="quick" aria-label="Sample wishes"><button type="button">Wishing you great fortune!</button><button type="button">Land your dream offer!</button><button type="button">Be happy every day!</button><button type="button">Stay healthy and strong!</button><button type="button">May everything go well!</button><button type="button">Ace every exam this year!</button><button type="button">Get rich this year!</button><button type="button">Find your special someone!</button></div>
-        <textarea id="msg" maxlength="60" rows="3" placeholder="Tap a wish above or write your own (up to 60 characters)"></textarea>
-        <input id="sign" maxlength="12" placeholder="Your name or nickname">
-        <button class="fuse" id="fuse"><i></i><span>${T.depot ? 'Add to collection' : 'Hold to ignite'}</span></button>
+        <label for="msg">Your wish</label><textarea id="msg" maxlength="60" rows="3" placeholder="Tap a wish above or write your own (up to 60 characters)"></textarea>
+        <label for="sign">Your name <small>(optional)</small></label><input id="sign" maxlength="12" placeholder="Name or nickname">
+        <button class="fuse" id="fuse"><i></i><span>${T.depot ? 'Save my wish' : 'Hold to ignite'}</span></button>
       </div></div>
-      <div class="card-wrap" id="cardWrap" hidden><div class="card"><div class="card-body" id="cardBody"></div><button class="card-close" id="cardClose">Receive wish</button></div></div>
+      <div class="card-wrap" id="cardWrap" hidden><div class="card"><div class="card-body" id="cardBody"></div><button class="card-close" id="cardClose">Close wish</button></div></div>
       <div class="toast" id="toast" hidden></div>`);
     // Sample wishes: tap to fill the box, then edit if you like
     stage.querySelector('#quick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = stage.querySelector('#msg'); m.value = b.textContent; m.focus(); });
@@ -302,7 +305,7 @@
     function tick() {
       let ms = TARGET - Date.now(); if (ms < 0) ms = 0;
       const s = Math.floor(ms / 1000), p2 = (v) => String(v).padStart(2, '0');
-      T.tick({ d: String(Math.floor(s / 86400)), h: p2(Math.floor((s % 86400) / 3600)), m: p2(Math.floor((s % 3600) / 60)), s: p2(s % 60), after: st.after, n: st.items.length, armed: !!st.armed, busy: !!st.busy, mine: st.items.filter((x) => x.mine).length, opened: st.items.filter((x) => x.opened).length, view: st.view, owner: st.owner });
+      T.tick({ guided, demoOn, d: String(Math.floor(s / 86400)), h: p2(Math.floor((s % 86400) / 3600)), m: p2(Math.floor((s % 3600) / 60)), s: p2(s % 60), after: st.after, n: st.items.length, armed: !!st.armed, busy: !!st.busy, mine: st.items.filter((x) => x.mine).length, opened: st.items.filter((x) => x.opened).length, view: st.view, owner: st.owner });
       document.querySelectorAll('.proto [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === st.view));
       document.querySelectorAll('.proto [data-after]').forEach((b) => b.classList.toggle('on', (b.dataset.after === '1') === st.after));
       const d = document.querySelector('.proto [data-act="demo"]'); if (d) d.classList.toggle('on', demoOn);
@@ -355,7 +358,7 @@
     function openCard(i) {
       const it = st.items[i], can = st.view === 'owner' || it.mine;
       $('#cardBody').innerHTML = T.card(it, can, T.inks[it.ink]);
-      $('#cardWrap').hidden = false; buzz(15);
+      $('#cardWrap').hidden = false; $('#cardClose').focus({preventScroll:true}); buzz(15);
     }
     // Receive wish：仓库模式下这束烟花散去，筒记为“已放”，可以点下一支
     function closeCard() {
@@ -388,14 +391,23 @@
 
     // ---------- 朋友放烟花 ----------
     const pick = { ink: 0, shape: 'ju' };
+    function closeSheet() {
+      $('#sheetWrap').hidden = true;
+      $('#mainBtn').focus({preventScroll:true});
+    }
+    $('#sheetClose').addEventListener('click', closeSheet);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !$('#sheetWrap').hidden) closeSheet();
+    });
     function openSheet() {
       $('#inks').innerHTML = T.inks.map((k, i) => T.inkIcon ? `<button class="ink-sw pic${i === pick.ink ? ' on' : ''}" data-i="${i}">${T.inkIcon(k, i)}<span>${k.name}</span></button>` : `<button class="ink-sw${i === pick.ink ? ' on' : ''}" data-i="${i}" style="--c:${k.css}" aria-label="${k.name}"></button>`).join('');
       $('#shapes').innerHTML = SHAPES.map((s) => `<button class="shape-sw${s === pick.shape ? ' on' : ''}" data-s="${s}">${SHAPE_NAME[s]}</button>`).join('');
       $('#sheetWrap').hidden = false;
+      $('#sheetClose').focus({preventScroll:true});
     }
     $('#inks').addEventListener('click', (e) => { const b = e.target.closest('.ink-sw'); if (!b) return; pick.ink = +b.dataset.i; buzz(8); $('#inks').querySelectorAll('.ink-sw').forEach((x) => x.classList.toggle('on', x === b)); });
     $('#shapes').addEventListener('click', (e) => { const b = e.target.closest('.shape-sw'); if (!b) return; pick.shape = b.dataset.s; buzz(8); $('#shapes').querySelectorAll('.shape-sw').forEach((x) => x.classList.toggle('on', x === b)); });
-    $('#sheetWrap').addEventListener('click', (e) => { if (e.target.id === 'sheetWrap') e.currentTarget.hidden = true; });
+    $('#sheetWrap').addEventListener('click', (e) => { if (e.target.id === 'sheetWrap') closeSheet(); });
 
     function addItem(item) {
       st.items.push(item); const i = st.items.length - 1;
@@ -415,12 +427,13 @@
     }
     function holdEnd() {
       if (!holding) return; holding = false; cancelAnimationFrame(raf); clearTimeout(holdT); clearInterval(buzzT); fizz(false);
-      fuse.classList.remove('burning'); fuse.style.setProperty('--p', 0); fuse.querySelector('span').textContent = T.depot ? 'Add to collection' : 'Hold to ignite';
+      fuse.classList.remove('burning'); fuse.style.setProperty('--p', 0); fuse.querySelector('span').textContent = T.depot ? 'Save my wish' : 'Hold to ignite';
     }
     function holdDone() {
       if (!holding) return; holdEnd(); buzz([40, 30, 60]);
       addItem({ name: $('#sign').value.trim() || 'A friend', msg: $('#msg').value.trim(), ink: pick.ink, shape: pick.shape, mine: true });
       $('#sheetWrap').hidden = true; $('#msg').value = '';
+      if (guided) { $('#mainBtn').focus({preventScroll:true}); return; }
       if (T.depot) toast(st.after ? `Added! Waiting for ${st.owner} to launch it.` : `Added! ${st.owner} can launch it after midnight.`); else if (!st.after) toast('Ready to burst at midnight, Beijing time.');
     }
     if (T.depot) { // 朋友只是把筒Add to collection，不会当场炸，所以点一下就行；“按住点燃”留给主人放烟花
@@ -443,12 +456,28 @@
     mb.addEventListener('pointerdown', armStart);
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => mb.addEventListener(ev, armEnd));
     mb.addEventListener('contextmenu', (e) => e.preventDefault());
+    // 键盘：按住回车或空格等于按住按钮
+    let heldKey = '';
+    mb.addEventListener('keydown', (e) => { if ((e.key !== 'Enter' && e.key !== ' ') || !st.armed) return; e.preventDefault(); if (e.repeat || heldKey) return; heldKey = e.key; armStart(e); });
+    mb.addEventListener('keyup', (e) => { if (e.key !== heldKey) return; e.preventDefault(); heldKey = ''; armEnd(); });
+    mb.addEventListener('blur', () => { heldKey = ''; armEnd(); });
 
     let toastT;
     function toast(s) { const el = $('#toast'); el.textContent = s; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (el.hidden = true), 2400); }
     $('#mainBtn').addEventListener('click', () => {
-      if (st.busy || performance.now() - (st.ignitedAt || 0) < 800) return; // 刚按住点燃、松手时的那下点击不算
+      if (st.busy || (st.ignitedAt != null && performance.now() - st.ignitedAt < 800)) return; // 刚按住点燃、松手时的那下点击不算
       audio(); if (T.depot && st.armed) return;
+      if (guided) {
+        const ownIndex = st.items.findIndex(item => item.mine);
+        if (ownIndex < 0) return openSheet();
+        if (st.view === 'friend') {
+          st.view = 'owner';
+          st.after = true;
+          open();
+        }
+        fire(ownIndex);
+        return;
+      }
       if (st.view === 'owner') return toast('Prototype only: real sharing is not available yet.');
       if (T.depot && st.items.some((x) => x.mine)) return toast('Creating your own sky is planned for the full version.'); // 每位朋友只放一支
       openSheet();

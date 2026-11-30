@@ -443,6 +443,11 @@
     mb.addEventListener('pointerdown', armStart);
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => mb.addEventListener(ev, armEnd));
     mb.addEventListener('contextmenu', (e) => e.preventDefault());
+    // 键盘：按住回车或空格等于按住按钮
+    let heldKey = '';
+    mb.addEventListener('keydown', (e) => { if ((e.key !== 'Enter' && e.key !== ' ') || !st.armed) return; e.preventDefault(); if (e.repeat || heldKey) return; heldKey = e.key; armStart(e); });
+    mb.addEventListener('keyup', (e) => { if (e.key !== heldKey) return; e.preventDefault(); heldKey = ''; armEnd(); });
+    mb.addEventListener('blur', () => { heldKey = ''; armEnd(); });
 
     let toastT;
     function toast(s) { const el = $('#toast'); el.textContent = s; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (el.hidden = true), 2400); }

@@ -242,6 +242,7 @@
       h('div', { class: 'cart rough' }, title),                       // text via textContent
       h('div', { class: 'cal rough' }, head, num, unit, time, foot),
       say ? h('div', { class: 'say' }, say) : null);
+    if (window.SkyMotion) SkyMotion.attach(frame);   // lanterns, shooting stars, twinkling stars (motion.js)
     requestAnimationFrame(fitScenes);
     return el;
   }

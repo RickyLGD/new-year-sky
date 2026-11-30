@@ -44,3 +44,9 @@
   }
   .say::after { display: none; }
 }
+
+.sheet { position:relative; gap:8px; }
+.sheet .sheet-close { position:absolute; top:8px; right:10px; width:36px; height:36px; border:0; background:transparent; color:var(--ink); font:24px Georgia,serif; }
+.sheet h2 { padding-inline:28px; }
+.sheet label small { color:#625747; font-weight:normal; }
+.guided .depot-row:empty::before { content:"Choose a tube when you write your wish."; letter-spacing:0; }

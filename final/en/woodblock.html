@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>New Year Sky · Woodblock Print</title>
 <link rel="stylesheet" href="../core.css">
+<link rel="stylesheet" href="../motion.css">
 <style>
   /* New Year Sky · Woodblock Print
      只用五块“色版”：靛蓝、朱红、赭黄、纸白、墨线。色块和墨线故意错开一点（套印不准），
@@ -138,7 +139,7 @@
   .card-close { background: var(--ink); color: var(--paper); border: 0; padding: 9px 26px; font: 400 16px var(--han); letter-spacing: .3em; text-indent: .3em; }
   .toast { background: var(--ink); color: var(--paper); padding: 8px 14px; font: 700 13px var(--song); }
 </style>
-<link rel="stylesheet" href="english.css?v=3">
+<link rel="stylesheet" href="english.css?v=journey">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -168,7 +169,8 @@
   <div class="grain"></div>
 </div>
 
-<script src="core.js"></script>
+<script src="core.js?v=journey"></script>
+<script src="../motion.js"></script>
 <script>
 const INK = '#1d1a17', PAPER = '#f2e6cf', OCHRE = '#e8a93a';
 const dbl = (s) => `<g class="fills" fill="none" stroke="none" transform="translate(1.3 1.1)">${s}</g><g class="lines" fill="none">${s}</g>`;
@@ -202,6 +204,8 @@ S += `<path class="f-red k" d="M155 618 v-6 h56 v6 Z"/><path class="f-ochre k th
 document.getElementById('frame').innerHTML = `<svg class="scene" viewBox="0 0 366 652" preserveAspectRatio="xMidYMax slice">${dbl(S)}</svg>`;
 document.getElementById('sprites').innerHTML = `<svg class="scene" viewBox="0 0 366 652" preserveAspectRatio="xMidYMax slice"><g id="tubes"></g><g transform="translate(303 625)"><g class="nian" data-pose="idle"><g class="n-bob"><image href="../nian.png" x="-56" y="-118" width="112" height="117.5"/><g class="p-ears"><path d="M-46 -112 l-7 -11 M-58 -98 l-12 -5 M46 -112 l7 -11 M58 -98 l12 -5" fill="none" stroke="#e8a93a" stroke-width="4" stroke-linecap="round"/></g></g></g></g></svg>`;
 
+SkyMotion.attach(document.getElementById('frame')); // 孔明灯、流星、闪烁的星：见 motion.js
+
 function fitScene() {
   const fr = document.getElementById('frame').getBoundingClientRect(); if (!fr.width) return;
   const mode = fr.height / fr.width > 652 / 366 ? 'xMidYMax meet' : 'xMidYMax slice';
@@ -228,6 +232,13 @@ const TUBE = (it, i) => `<image class="tb" href="../tubes/${TUBE_KIND[it.ink % 5
 // ---------- 年兽的话（Before midnight）----------
 let sayBump = 0, sayKey = '';
 function sayLines(o) {
+  if (o.guided) {
+    if (!o.mine) return ['Tuck a New Year wish inside a firework for Zhou.'];
+    if (!o.after) return ['Your wish is sealed. Preview midnight to open it now.'];
+    if (o.armed) return ['Hold the red button for one second to launch.'];
+    if (o.opened) return ['Your wish is open. You can read it again.'];
+    return null;
+  }
   if (o.view !== 'owner') {
     if (o.after) return o.mine ? [`It is midnight! ${o.owner} is launching fireworks.`, 'Yours is waiting to be lit, too.', 'You can have a sky of your own, too.'] : [`It is midnight! ${o.owner} is launching fireworks.`, 'There is still time to leave one.'];
     if (o.mine) return ['Received! Your firework is in the collection.', `${o.owner} can read your wish after midnight.`, 'Your wish is meant for the recipient.', 'You can have a sky of your own, too.'];
@@ -253,7 +264,7 @@ document.getElementById('sprites').addEventListener('click', (e) => { if (e.targ
 
 startSky({
   inks: [{ name: 'Classic', css: '#d8402b' }, { name: 'Plum', css: '#e8a93a' }, { name: 'Cloud', css: '#f2e6cf' }, { name: 'Bamboo', css: '#4a9a80' }, { name: 'Lotus', css: '#ef8f86' }],
-  inkLabel: 'Style', sheetTitle: 'Leave a firework', inkIcon: (k, i) => `<img src="../tubes/${TUBE_KIND[i]}.png" width="30" height="63" alt="">`,
+  inkLabel: 'Style', sheetTitle: 'Write a wish for Zhou', inkIcon: (k, i) => `<img src="../tubes/${TUBE_KIND[i]}.png" width="30" height="63" alt="">`,
   sky: (st) => (st.after ? { x0: 0.07, x1: 0.93, y0: 0.15, y1: 0.61 } : { x0: 0.15, x1: 0.85, y0: 0.33, y1: 0.67 }), R: 132, maxTubes: 16, depotFit: 7, depot: true, pad: { x: 183, y: 608, s: 1.0, h: 39.6 }, burstY: 0.25,
   tubeIcon: (it, i) => `<img src="../tubes/${TUBE_KIND[it.ink % 5]}.png" width="23" height="48" alt="">`,
   slot: (i) => (i < 8 ? { x: 22 + i * 27, y: 618, s: 1.12, z: 1 } : { x: 35 + (i - 8) * 27, y: 613, s: 0.9, z: 0 }),
@@ -301,7 +312,13 @@ startSky({
     set('cart', `${o.owner}’s New Year Sky`);
     set('hdr', `<i>✦</i><b>${o.owner}’s New Year Sky</b><i>✦</i><p>New Year 2027 · <em>${o.n}</em> fireworks · <em>${o.opened || 0}</em> opened</p>`);
     const tip = o.view !== 'owner' ? (o.mine ? `Your firework is in ${o.owner}’s collection` : `<em>${o.n}</em> friends left fireworks`) : o.after ? `Choose one · <em>${o.opened || 0}</em>/${o.n} opened` : `<em>${o.n}</em> received · Opens at midnight`;
-    set('depotHead', `<b>Firework collection</b><span>${tip}<button class="depot-all">All ›</button></span>`);
+    if (o.guided) stageHeading();
+    function stageHeading() {
+      const title = o.after ? 'Midnight in Zhou’s sky' : o.mine ? 'Your wish is ready' : 'Your firework';
+      const detail = o.after ? (o.opened ? 'Opened' : 'January 1 · Beijing') : (o.mine ? 'Saved for this preview' : 'Before midnight');
+      set('depotHead', '<b>' + title + '</b><span>' + detail + '</span>');
+    }
+    if (!o.guided) set('depotHead', `<b>Firework collection</b><span>${tip}<button class="depot-all">All ›</button></span>`);
     say(o);
     if (!o.after) {
       set('calHead', 'New Year in'); set('calNum', o.d); set('calUnit', 'days');
@@ -310,6 +327,14 @@ startSky({
     } else {
       set('calHead', 'January'); set('calNum', '1'); set('calUnit', 'New Year · Friday'); set('calTime', '2027'); set('calFoot', 'A day for fireworks & wishes');
       set('slip', `<b>${o.n}</b> fireworks · Tap to explore`);
+    }
+    if (o.guided) {
+      set('mainBtn', o.armed ? 'Hold to launch' : o.busy ? 'Launching…' : o.opened ? 'Read my wish again' : o.mine ? 'Preview midnight' : 'Write a wish');
+      document.getElementById('mainBtn').disabled = o.busy;
+      // Tell the presentation page which step the visitor is on (1 write, 2 midnight, 3 launch, 4 read)
+      const step = o.opened ? 4 : o.after ? 3 : o.mine ? 2 : 1;
+      if (window.parent !== window) window.parent.postMessage({ type: 'sky-step', step }, '*');
+      return;
     }
     set('mainBtn', o.view === 'owner' ? (o.armed ? 'Hold to ignite' : 'Invite friends') : o.mine ? 'Create my own sky' : 'Leave a firework');
   },

@@ -12,7 +12,8 @@
   /* 单一深色样张墙：三台手机并排，横向可滑动 */
   :root { --bg: #131210; --fg: #efe7d6; --muted: #a8a08e; --line: #2c2a25; --red: #d8402b;
     --song: "Songti SC", "STSong", "Noto Serif SC", serif; color-scheme: dark; }
-  html, body { background: var(--bg); color: var(--fg); }
+  html { background: var(--bg); color: var(--fg); }
+  body { min-height: 100vh; background: radial-gradient(ellipse 70% 60% at 50% 48%, #24305f 0%, #171a2c 45%, var(--bg) 100%) no-repeat var(--bg); }
   body { font-family: var(--song); }
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); }
   h1 { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: .12em; }
