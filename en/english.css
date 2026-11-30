@@ -1,0 +1,16 @@
+/* Keep the print aesthetic while giving English labels room to wrap. */
+.stage { --han: Georgia, 'Times New Roman', serif; --song: Georgia, 'Times New Roman', serif; }
+.cart { writing-mode: horizontal-tb; max-width: 125px; font-size: 20px; line-height: 1.15; letter-spacing: 0; padding: 12px 9px; }
+.cal-head, .cal-unit, .cal-foot, .btn, .depot-head b, .depot-head span,
+.nametag, .ds-head b, .ds-head button, .sheet h2 { letter-spacing: 0; text-indent: 0; }
+.cal-head { font-size: 12px; }
+.cal-unit { font-size: 12px; }
+.cal-foot { font-size: 9px; line-height: 1.25; padding-inline: 4px; }
+.depot-head { flex-wrap: wrap; gap: 2px; min-height: 38px; }
+.depot-head b { font-size: 14px; }
+.depot-head span { width: 100%; font-size: 11px; }
+.depot-head span em { font-size: 13px; }
+.btn { font-size: 17px; }
+.sheet h2 { font-size: 22px; }
+.c-msg { overflow-wrap: anywhere; }
+.nametag { font-size: 15px; }
