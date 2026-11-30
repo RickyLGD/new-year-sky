@@ -431,7 +431,7 @@
     let toastT;
     function toast(s) { const el = $('#toast'); el.textContent = s; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (el.hidden = true), 2400); }
     $('#mainBtn').addEventListener('click', () => {
-      if (st.busy || performance.now() - (st.ignitedAt || 0) < 800) return; // 刚按住点燃、松手时的那下点击不算
+      if (st.busy || (st.ignitedAt != null && performance.now() - st.ignitedAt < 800)) return; // 刚按住点燃、松手时的那下点击不算
       audio(); if (T.depot && st.armed) return;
       if (st.view === 'owner') return toast('Prototype only: real sharing is not available yet.');
       if (T.depot && st.items.some((x) => x.mine)) return toast('Creating your own sky is planned for the full version.'); // 每位朋友只放一支
