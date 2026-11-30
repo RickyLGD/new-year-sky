@@ -1,12 +1,16 @@
-.drift { animation: cross-sky var(--crossing) linear infinite; }
-.layer-0 { --from:-257px; --to:225px; --crossing:13s; animation-delay:-6s; }
-.layer-1 { --from:-373px; --to:109px; --crossing:16s; animation-delay:-11.6s; }
-.layer-2 { --from:-89px; --to:393px; --crossing:19s; animation-delay:-4.2s; }
-@keyframes cross-sky { from { translate:var(--from) 0; } to { translate:var(--to) 0; } }
 .sky-details { pointer-events:none; }
-.paper-lantern { animation: lantern-float 7s ease-in-out infinite alternate; }
-@keyframes lantern-float { from { translate:-3px 3px; rotate:-3deg; } to { translate:4px -5px; rotate:3deg; } }
-@media(prefers-reduced-motion:reduce) { .paper-lantern { animation:none; } }
+.paper-lantern { animation: lantern-rise var(--period) linear infinite; }
+@keyframes lantern-rise {
+  0% { transform:translate(0,0); opacity:0; }
+  10% { opacity:.92; }
+  36% { transform:translate(8px,-149px); }
+  70% { transform:translate(-3px,-291px); }
+  87% { opacity:.92; }
+  100% { transform:translate(5px,-415px); opacity:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .paper-lantern { animation:none; transform:translateY(var(--rest)); }
+}
 .sky-touch { position:absolute; inset:12px 12px calc(196px + var(--sb)); z-index:1; overflow:hidden; border:0; background:transparent; cursor:crosshair; padding:0; }
 .sky-touch:focus-visible { outline:2px dashed #e8a93a; outline-offset:-5px; }
 .shooting-star { position:absolute; top:46%; left:70%; width:35px; height:2px; pointer-events:none; opacity:0; transform-origin:0 50%; background:linear-gradient(to right,#f2e6cf,#e8a93a 46%,transparent); }
@@ -20,7 +24,7 @@
 }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 @media(prefers-reduced-motion:reduce) {
-  .drift, .n-bob, .say.pop { animation:none; }
+  .n-bob, .say.pop { animation:none; }
   .shooting-star.visible { animation:none; width:0; opacity:1; }
 }
 

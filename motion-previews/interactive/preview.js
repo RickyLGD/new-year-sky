@@ -7,14 +7,9 @@ function installSceneMotion() {
   if (!stage || stage.querySelector('.sky-touch')) return;
   const stylesheet = doc.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = new URL('../motion-previews/interactive/motion.css?v=phone', location.href);
+  stylesheet.href = new URL('../motion-previews/interactive/motion.css?v=lanterns', location.href);
   doc.head.append(stylesheet);
 
-  // Keep the ink and color plates of each printed cloud in register.
-  for (const layer of art.querySelectorAll('.deco')) {
-    Array.from(layer.children).filter(node => node.tagName.toLowerCase() === 'g')
-      .forEach((cloud, index) => cloud.classList.add('drift', 'layer-' + index));
-  }
   // The horizon and upper sky share the scene's ink, red and ochre printing palette.
   const scene = art.querySelector('svg');
   const svg = 'http://www.w3.org/2000/svg';
@@ -34,11 +29,21 @@ function installSceneMotion() {
   constellations.setAttribute('stroke-dasharray','2 3');
   constellations.setAttribute('opacity','.45');
   details.append(constellations);
-  const lanterns = [[65,323,.80,-2],[248,368,.51,-6],[127,438,.40,-4]];
-  for (const [x,y,scale,delay] of lanterns) {
+  const lanterns = [
+    { x: 62, y: 490, scale: .75, seconds: 43, elapsed: 17 },
+    { x: 241, y: 475, scale: .52, seconds: 54, elapsed: 8 },
+    { x: 158, y: 498, scale: .40, seconds: 61, elapsed: 39 }
+  ];
+  for (const { x, y, scale, seconds, elapsed } of lanterns) {
     const anchor = doc.createElementNS(svg, 'g');
-    anchor.setAttribute('transform', 'translate('+x+' '+y+') scale('+scale+')');
-    anchor.innerHTML = '<g class="paper-lantern" style="animation-delay:'+delay+'s"><path d="M-12 -17 Q0 -22 12 -17 L16 -8 L10 12 L5 17 H-5 L-10 12 L-16 -8Z" fill="#ce5334" stroke="#291f22" stroke-width="2"/><path d="M-11 -15 Q0 -11 11 -15 M-8 10 Q0 14 8 10 M-5 -16 Q-9 -2 -4 10 M5 -16 Q9 -2 4 10" fill="none" stroke="#e9af61" stroke-width="1.5"/><path d="M-3 13 Q-4 8 0 4 Q5 11 3 14Z" fill="#f5d795"/><path d="M-5 17H5" stroke="#291f22" stroke-width="2"/></g>';
+    anchor.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+    const flight = doc.createElementNS(svg, 'g');
+    flight.classList.add('paper-lantern');
+    flight.style.setProperty('--period', seconds + 's');
+    flight.style.animationDelay = -elapsed + 's';
+    flight.style.setProperty('--rest', (-415 * elapsed / seconds) + 'px');
+    flight.innerHTML = '<g transform="scale('+scale+')"><path d="M-12 -17 Q0 -22 12 -17 L16 -8 L10 12 L5 17 H-5 L-10 12 L-16 -8Z" fill="#ce5334" stroke="#291f22" stroke-width="2"/><path d="M-11 -15 Q0 -11 11 -15 M-8 10 Q0 14 8 10 M-5 -16 Q-9 -2 -4 10 M5 -16 Q9 -2 4 10" fill="none" stroke="#e9af61" stroke-width="1.5"/><path d="M-3 13 Q-4 8 0 4 Q5 11 3 14Z" fill="#f5d795"/><path d="M-5 17H5" stroke="#291f22" stroke-width="2"/></g>';
+    anchor.append(flight);
     details.append(anchor);
   }
   const stars = [[41,233],[56,246],[67,236],[91,259],[146,291],[205,244],[237,223],[216,229],[271,424],[284,435],[305,428],[320,444],[86,378],[102,384],[173,470],[194,459]];
