@@ -93,3 +93,5 @@ body:not(.embedded) .stage { --sb: 0px; }
 .quick::-webkit-scrollbar { display: none; }
 .quick button { flex: none; padding: 7px 12px; border: 2px solid var(--ink, #2a1d14); border-radius: 999px; background: #fbf3e1; color: var(--ink, #2a1d14); font: 700 13px/1.2 var(--song, serif); white-space: nowrap; cursor: pointer; }
 .quick button:active { background: var(--ochre, #e9b23c); }
+/* 性能：带纸纹滤镜的部分各自放一层，浏览器画一次就缓存，烟花动的时候不用重算滤镜 */
+.rough, .grain { will-change: transform; }

@@ -263,7 +263,11 @@
       f.at = (u) => { u = clamp(u); const e = 1 - Math.pow(1 - u, 2.4); return [f.sx + (f.tx - f.sx) * Math.pow(e, 1.8), f.sy + (f.ty - f.sy) * e]; };
       place(f); fws.push(f);
     }
+    // 没有烟花时不重画画布：画布一变，整片带滤镜的版画都要重新合成，手机上会很卡
+    let dirty = true;
     function frame(now) {
+      if (!fws.length) { if (dirty) { ctx.clearRect(0, 0, W, H); dirty = false; } requestAnimationFrame(frame); return; }
+      dirty = true;
       ctx.clearRect(0, 0, W, H);
       const t = now / 1000;
       for (const f of fws) if (f.burst) {

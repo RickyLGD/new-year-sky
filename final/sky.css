@@ -131,3 +131,5 @@ textarea { resize: vertical; min-height: 84px; }
 .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .quick button { font: inherit; font-size: 13px; padding: 6px 10px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fffaf0; color: var(--ink); cursor: pointer; }
 .quick button:active { background: #ffe9cf; }
+/* 性能：滤镜部分只画一次就缓存 */
+.rough, .grain { will-change: transform; }
