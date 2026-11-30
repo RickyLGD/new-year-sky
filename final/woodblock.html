@@ -214,7 +214,7 @@ document.addEventListener('focusout', () => setTimeout(() => { if (!document.act
 
 // ---------- 烟花画法：像盖上去的木版菊花 ----------
 const FW = {}, FW_ORIGIN = { yuan: [0.5, 0.5], liu: [0.5, 0.3], mei: [0.5, 0.5], huan: [0.5, 0.5], xingguang: [0.5, 0.5], caihong: [0.5, 0.18] }, FW_ORDER = ['yuan', 'mei', 'xingguang', 'liu', 'caihong', 'huan'];
-Object.keys(FW_ORIGIN).forEach((k) => { FW[k] = new Image(); FW[k].src = `fw/${k}.png`; });
+Object.keys(FW_ORIGIN).forEach((k) => { FW[k] = new Image(); FW[k].src = `fw/${k}.png`; if (FW[k].decode) FW[k].decode().catch(() => {}); }); // 提前解码，炸开那一帧不用现解图片
 const CHARS = ['元', '旦', '吉', '祥', '如', '意', '福', '喜'];
 function petal(ctx, th, r0, r1, w) { const c = Math.cos(th), s = Math.sin(th), m = (r0 + r1) / 2; ctx.moveTo(c * r0, s * r0); ctx.quadraticCurveTo(c * m + s * w, s * m - c * w, c * r1, s * r1); ctx.quadraticCurveTo(c * m - s * w, s * m + c * w, c * r0, s * r0); }
 const star4 = (ctx, x, y, r, rot = 0) => { for (let k = 0; k < 8; k++) { const th = rot - Math.PI / 2 + k * Math.PI / 4, rr = k % 2 ? r * 0.3 : r; k ? ctx.lineTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr) : ctx.moveTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr); } ctx.closePath(); };

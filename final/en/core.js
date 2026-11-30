@@ -93,9 +93,13 @@
     if (!soundOn) return null;
     if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ac = new AC(); master = ac.createGain(); master.gain.value = 0.45; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 8; lim.attack.value = 0.002; lim.release.value = 0.25; master.connect(lim).connect(ac.destination); }
     if (ac.state === 'suspended') ac.resume();
+    // 第一次有声音时，趁空闲先把噪声和回响备好，免得第一支烟花升空时卡一下
+    if (!audio.warm) { audio.warm = true; setTimeout(() => { try { noise(); space(); } catch (e) {} }, 30); }
     return ac.state === 'running' ? ac : null;
   }
-  function noise(d) { const b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; return s; }
+  // 噪声只生成一次（4 秒），每次播放都复用它，不在烟花炸开那一帧现算几万个随机数
+  let noiseBuf;
+  function noise() { if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; } const s = ac.createBufferSource(); s.buffer = noiseBuf; return s; }
   // 真实烟花的声音分三段：地面发射药的一声闷响“咚”；升空时几乎没声，只有一点气流；
   // 高空开爆是一记硬脆的“啪”紧跟一团低沉的“轰”，轰声带着回响慢慢滚远，随后是零星的噼啪。
   let verbIn;
@@ -265,6 +269,11 @@
     }
     // 没有烟花时不重画画布：画布一变，整片带滤镜的版画都要重新合成，手机上会很卡
     let dirty = true;
+    // 炸开时画面一震。用 Web Animations 直接动，不用强制整页重新排版（那会在炸开那一帧卡一下）
+    const frameEl = stage.querySelector('.frame');
+    function shake() {
+      if (frameEl && frameEl.animate) frameEl.animate([{ transform: 'none' }, { transform: 'translate(1.5px, 2px)', offset: 0.2 }, { transform: 'translate(-1px, -1px)', offset: 0.5 }, { transform: 'none' }], { duration: 280, easing: 'ease-out' });
+    }
     function frame(now) {
       if (!fws.length) { if (dirty) { ctx.clearRect(0, 0, W, H); dirty = false; } requestAnimationFrame(frame); return; }
       dirty = true;
@@ -280,7 +289,7 @@
         if (!f.started) { f.started = true; whoosh(f.dur / 1000); const g = tubesEl.querySelector(`.tube[data-i="${T.depot ? f.i : f.i % MAX}"]`); if (g) { g.classList.add('fired'); setTimeout(() => g.classList.add('spent'), 500); } }
         const q = Math.min(p, 1), [rx, ry] = f.at(q);
         T.rocket(ctx, f, q, rx, ry, f.at);
-        if (p >= 1) { f.burst = f.born + f.dur; if (f.auto) setTimeout(() => { if (fws.includes(f)) openCard(f.i); }, 1100); boom(); buzz(25); stage.classList.remove('thump'); void stage.offsetWidth; stage.classList.add('thump'); }
+        if (p >= 1) { f.burst = f.born + f.dur; if (f.auto) setTimeout(() => { if (fws.includes(f)) openCard(f.i); }, 1100); boom(); buzz(25); shake(); }
       }
       requestAnimationFrame(frame);
     }
