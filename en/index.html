@@ -22,20 +22,20 @@
   .ctl button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
   .ctl button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   main { display: flex; gap: 28px; padding-block: 24px 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); overflow-x: auto; scroll-snap-type: x mandatory; }
-  figure { margin: 0 auto; flex: none; width: min(390px, calc(100vw - 32px)); scroll-snap-align: center; }
+  figure { margin: 0 auto; flex: none; scroll-snap-align: center; }
   figure:first-child { margin-left: auto; } figure:last-child { margin-right: auto; }
-  iframe { display: block; width: 100%; height: 780px; max-height: 82vh; border: 0; background: #000; box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(0, 0, 0, .6); }
+  /* 电脑上：按真实手机屏幕 390×844 显示，外面一圈机身，整体等比缩小到放得下 */
+  .phone { --s: 1; width: calc(414px * var(--s)); height: calc(868px * var(--s)); }
+  .phone-body { width: 414px; height: 868px; padding: 12px; box-sizing: border-box; border-radius: 58px; background: #050505; box-shadow: 0 0 0 2px #3a372f, 0 24px 60px rgba(0, 0, 0, .6); transform: scale(var(--s)); transform-origin: 0 0; }
+  .phone-body iframe { display: block; width: 390px; height: 844px; border: 0; border-radius: 46px; background: #000; }
   figcaption { padding-top: 14px; }
   figcaption b { font-size: 19px; font-weight: 900; letter-spacing: .1em; }
   figcaption b i { font-style: normal; color: var(--red); margin-right: 8px; }
   figcaption p { margin: 6px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
   .fab, .ctl-close { display: none; }
   /* 手机上：整页就是那片夜空，样张控制收进顶上一颗小按钮 */
-  @media (max-width: 600px) {
-    html, body { height: 100%; overflow: hidden; }
-    main { padding: 0; gap: 0; overflow: hidden; }
-    figure { width: 100vw; margin: 0; }
-    iframe { width: 100vw; height: 100vh; height: 100dvh; max-height: none; box-shadow: none; }
+  @media (max-width: 600px), (max-height: 500px) {
+    main { padding: 46px 8px 12px; overflow: visible; }
     header { position: fixed; z-index: 10; left: 0; right: 0; top: 0; background: rgba(19, 18, 16, .97); padding-top: max(14px, env(safe-area-inset-top, 0px)); box-shadow: 0 12px 40px rgba(0, 0, 0, .6); transform: translateY(-105%); transition: transform .3s cubic-bezier(.2, .9, .3, 1); }
     body.ctl-open header { transform: none; }
     header .note { display: block; margin: 0; padding: 0; font-size: 12px; flex-basis: 100%; }
@@ -58,9 +58,9 @@
 </header>
 <button class="fab" id="fab">Demo controls ▾</button>
 <main>
-  <figure><iframe src="woodblock.html" title="My New Year Sky"></iframe></figure>
+  <figure><div class="phone" id="phone"><div class="phone-body"><iframe id="sky" src="woodblock.html" title="My New Year Sky"></iframe></div></div></figure>
 </main>
-<p class="note">Interactive prototype — sample data only; wishes are not sent to anyone and reset on reload. The auto demo shows friends leaving fireworks, midnight arriving, and the owner revealing a wish. Tap the sky to stop the demo. To try it yourself, choose Friend view and leave a firework, then choose Owner view and After midnight. Select a tube and hold the bottom button to ignite it. The opening time is midnight on January 1, 2027, in Beijing (December 31 at 11 a.m. in New York).</p>
+<p class="note">Interactive prototype — sample data only; wishes are not sent to anyone and reset on reload. The auto demo shows friends leaving fireworks, midnight arriving, and the owner revealing a wish. Tap the open sky to stop the demo and make a shooting star. To try it yourself, choose Friend view and leave a firework, then choose Owner view and After midnight. Select a tube and hold the bottom button to ignite it. The opening time is midnight on January 1, 2027, in Beijing (December 31 at 11 a.m. in New York).</p>
 
 <script>
   const frames = [...document.querySelectorAll('iframe')];
@@ -74,16 +74,25 @@
   }
   frames.forEach((f) => f.addEventListener('load', () => { try { f.contentWindow.postMessage({ type: 'sky', demo: true }, '*'); } catch (e) {} }));
   demoBtn.addEventListener('click', () => { send({ demo: true }); paint(true); });
-  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { state.view = b.dataset.view; send({ view: state.view, after: state.after, reset: true }); paint(false); }));
-  document.querySelectorAll('[data-after]').forEach((b) => b.addEventListener('click', () => { state.after = b.dataset.after === '1'; send({ view: state.view, after: state.after, reset: true }); paint(false); }));
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { state.view = b.dataset.view; send({ view: state.view, after: state.after }); paint(false); }));
+  document.querySelectorAll('[data-after]').forEach((b) => b.addEventListener('click', () => { state.after = b.dataset.after === '1'; send({ view: state.view, after: state.after }); paint(false); }));
   document.getElementById('many').addEventListener('click', () => { send({ view: state.view, after: state.after, reset: true, count: 26 }); paint(false); });
   // 手机上点了控制按钮就Close面板，回到夜空
   const panel = (open) => document.body.classList.toggle('ctl-open', open);
   document.getElementById('fab').addEventListener('click', () => panel(true));
   document.getElementById('ctlClose').addEventListener('click', () => panel(false));
   document.querySelectorAll('.ctl button').forEach((b) => b.addEventListener('click', () => setTimeout(() => panel(false), 150)));
+  // 电脑上把手机整体缩小到窗口里放得下
+  const phone = document.getElementById('phone');
+  function fit() {
+
+    const top = phone.getBoundingClientRect().top + scrollY;
+    phone.style.setProperty('--s', Math.max(0.25, Math.min(1, (innerHeight - top - 14) / 868, (innerWidth - 20) / 414)).toFixed(3));
+  }
+  fit(); addEventListener('resize', fit);
   addEventListener('message', (e) => { if (e.data && e.data.type === 'sky-demo-stopped') demoBtn.classList.remove('on'); });
 </script>
 
+<script src="../motion-previews/interactive/preview.js?v=phone"></script>
 </body>
 </html>

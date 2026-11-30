@@ -1,41 +1,10 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My New Year Sky · Interactive preview</title>
-<style>
-* { box-sizing:border-box }
-body { margin:0; background:#191c24; color:#f2e6cf; font:17px/1.5 Georgia,serif; }
-main { margin:auto; max-width:920px; padding:24px; display:grid; grid-template-columns:minmax(240px,1fr) minmax(300px,390px); align-items:center; gap:48px; min-height:100svh; }
-h1 { font-size:clamp(36px,5vw,62px); line-height:1.03; margin:0 0 14px; }
-p { max-width:32ch; margin:12px 0; }
-button { font:inherit; cursor:pointer; padding:8px 12px; border:1px solid #a69c89; background:transparent; color:inherit; }
-button[aria-pressed=true] { background:#f2e6cf; color:#231e19; }
-.controls { display:flex; flex-wrap:wrap; gap:6px; margin:18px 0 8px; }
-a { color:#eaca8e; }
-small { display:block; margin-top:24px; }
-iframe { background:#f2e6cf; width:100%; height:clamp(540px,90svh,812px); border:0; }
-@media(max-width:680px) {
- main { display:flex; flex-direction:column; align-items:stretch; gap:8px; padding:12px 8px; max-width:450px; }
- h1 { font-size:28px; margin:0; }
- p { max-width:none; margin:4px 0; font-size:15px; }
- small { margin:4px 0; font-size:12px; }
- .controls { margin:8px 0; }
- iframe { height:clamp(640px,78svh,780px); }
-}
-</style>
-<main>
-<section>
-<h1>My New Year Sky</h1>
-<p>Tap the open sky for a shooting star.</p>
-<div class="controls" role="group" aria-label="Preview the wish exchange">
-<button id="friend" aria-pressed="true">Leave a wish</button>
-<button id="owner" aria-pressed="false">Preview midnight</button>
-</div>
-<p id="hint" aria-live="polite">Tap “Leave a firework,” choose a tube, and write your wish.</p>
-<small>Sample sky · Wishes last until you refresh. <a href="../">Compare GIFs</a></small>
-</section>
-<iframe id="sky" title="Zhou’s interactive New Year sky"></iframe>
-</main>
-<script src="preview.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0;url=../../en/">
+<title>My New Year Sky</title>
+</head>
+<body><a href="../../en/">Open the English phone demo</a></body>
 </html>
