@@ -27,3 +27,20 @@
 .depot-row .dp-name { flex: none; line-height: 16px; }
 .frame, .sprites { bottom: calc(196px + var(--sb)); }
 .say { bottom: calc(206px + var(--sb) + 142px * var(--k)); }
+
+/* Short viewports need a side column for hints, clear of the calendar. */
+@media (max-height: 740px) {
+  .say {
+    left: 24px;
+    right: auto;
+    top: calc(150px + var(--st));
+    bottom: auto;
+    width: min(176px, calc(100% - 184px));
+    max-width: none;
+    font-size: 12.5px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    transform-origin: 0 50%;
+  }
+  .say::after { display: none; }
+}
