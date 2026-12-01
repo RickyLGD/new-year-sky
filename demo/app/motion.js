@@ -108,7 +108,7 @@
     };
     setTimeout(auto, 3500);
     frame.addEventListener('click', (e) => {
-      if (e.target.closest && e.target.closest('[data-tap]')) return; // 点到了云、月亮、灯笼、窗户：那边自己有反应，不再放流星
+      if (e.target.closest && e.target.closest('[data-tap]')) return; // 点到了云、灯笼、窗户：那边自己有反应，不再放流星
       const r = box.getBoundingClientRect(), k = r.width / 366 || 1;
       const x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
       if (y > 500) return;                       // rooftops and below: not sky

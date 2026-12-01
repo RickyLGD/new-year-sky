@@ -62,17 +62,12 @@
   .lines .n-ink { fill: var(--ink); } .lines .n-hl { fill: var(--paper); }
   .lines .n-arm-k { stroke: var(--ink); stroke-width: 13; } .lines .n-arm { stroke: var(--red); stroke-width: 8; }
   /* ---------- 夜空里能点的小东西：云、月亮、灯笼、窗户、孔明灯 ---------- */
-  .scene-top { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 366 / 300; overflow: visible; }
-  .tap { cursor: pointer; transform-box: fill-box; transform-origin: 50% 80%; }
+  .tap { cursor: pointer; transform-box: fill-box; transform-origin: 50% 50%; }
   .tap .hit { pointer-events: all; }
   .lines .hit, .lines .lamp-glow, .lines .lamp-ring { display: none; }
-  .cloud-bob { animation: cloudBob var(--bd) ease-in-out infinite alternate; }
-  @keyframes cloudBob { to { transform: translate(5px, -2px); } }
-  .tap.boing { animation: cloudBoing .72s cubic-bezier(.3, .1, .3, 1); }
-  @keyframes cloudBoing { 14% { transform: scale(1.2, .78); } 34% { transform: translateY(-7px) scale(.88, 1.14); } 54% { transform: translateY(0) scale(1.07, .95); } 74% { transform: scale(.97, 1.03); } }
-  .moon-bob { transform-box: fill-box; transform-origin: 50% 50%; }
-  .tap.wobble .moon-bob { animation: moonWobble .9s ease-out; }
-  @keyframes moonWobble { 15% { transform: rotate(-14deg) scale(1.08); } 40% { transform: rotate(10deg); } 65% { transform: rotate(-5deg); } 85% { transform: rotate(2deg); } }
+  /* 点云：像一团棉花被轻轻戳了一下——先鼓起来一点，再软软地回弹两下，位置不动 */
+  .tap.boing { animation: cloudPoke .9s cubic-bezier(.25, .1, .25, 1); }
+  @keyframes cloudPoke { 0% { transform: scale(1); } 16% { transform: scale(1.1, 1.06); } 38% { transform: scale(.96, .98); } 60% { transform: scale(1.03, 1.02); } 80% { transform: scale(.99, 1); } 100% { transform: scale(1); } }
   .lamp { transform-box: view-box; }
   /* 灯笼里的灯火：一团米黄，一明一暗（各盏节奏错开）；点一下时外面荡开一圈赭黄的光圈 */
   .lamp-glow { fill: #fbe7b0; opacity: .25; animation: lampGlow var(--gd) ease-in-out var(--gl) infinite alternate; }
@@ -88,8 +83,7 @@
   @keyframes lampFlash { 0%, 40% { opacity: 1; } 100% { opacity: .3; } }
   .fills .win { transition: fill .18s; }
   .win.off { fill: #1c2a50 !important; }
-  .tap-puff { pointer-events: none; }
-  @media (prefers-reduced-motion: reduce) { .cloud-bob, .lamp-glow { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .tap.boing, .lamp-glow { animation: none; } }
 
   /* 烟花筒 */
   .tube .spark { transform-box: fill-box; transform-origin: 50% 50%; animation: twirl 1.6s steps(4) infinite; }
@@ -258,9 +252,10 @@ let S = `<rect class="f-indigo" x="-60" y="-700" width="486" height="1470"/>`;
   for (let i = 0; i < 12; i++) { const x = 20 + r2() * 326, y = -440 + r2() * 430, r = 2.5 + r2() * 2.5, k = r * 0.3; S += `<path class="f-cream" d="M${x} ${y - r} L${x + k} ${y - k} L${x + r} ${y} L${x + k} ${y + k} L${x} ${y + r} L${x - k} ${y + k} L${x - r} ${y} L${x - k} ${y - k} Z"/>`; } }
 for (let i = 0; i < 110; i++) { const x = rnd() * 366, y = rnd() * 610, l = 3 + rnd() * 10; S += `<path class="carve" d="M${x.toFixed(1)} ${y.toFixed(1)} l${l.toFixed(1)} ${(-l * 0.18).toFixed(1)}" opacity="${(0.18 + rnd() * 0.4).toFixed(2)}"/>`; }
 for (let i = 0; i < 18; i++) { const x = 20 + rnd() * 326, y = 20 + rnd() * 500, r = 2.5 + rnd() * 2.5, q = r * 0.3; S += `<path class="f-cream" d="M${x} ${y - r} L${x + q} ${y - q} L${x + r} ${y} L${x + q} ${y + q} L${x} ${y + r} L${x - q} ${y + q} L${x - r} ${y} L${x - q} ${y - q} Z"/>`; }
-// 祥云（低处那朵跟着屋顶走；月亮和高处两朵云在下面单独一层，贴着夜空顶边排，矮屏不会被裁掉，高屏也不会飘到半空）
-const cloud = (x, y, s, id) => `<g class="tap" data-tap="cloud" data-id="${id}"><g class="cloud-bob" style="--bd:${(4.2 + s).toFixed(1)}s"><g transform="translate(${x} ${y}) scale(${s})"><path class="f-cream k" d="M0 0 c-13 0 -15 -17 -2 -19 c0 -15 21 -19 27 -6 c9 -11 28 -4 25 9 c13 0 15 16 0 16 Z"/><path class="k thin" d="M12 -8 c5 -7 14 -1 9 5 M30 -6 c5 -5 11 0 7 4"/><rect x="-18" y="-34" width="88" height="54" fill="transparent" class="hit"/></g></g></g>`;
-S += cloud(8, 446, 1.15, 'c3');
+// 月亮和祥云（排布不动；云可以点）
+S += `<g class="deco" transform="translate(0 50)"><circle class="f-cream k" cx="130" cy="122" r="32"/><path class="k thin" d="M110 134 q20 11 42 -3 M116 143 q14 7 28 -2 M112 112 q8 -8 18 -6"/>`;
+const cloud = (x, y, s, id) => `<g class="tap" data-tap="cloud" data-id="${id}"><g transform="translate(${x} ${y}) scale(${s})"><path class="f-cream k" d="M0 0 c-13 0 -15 -17 -2 -19 c0 -15 21 -19 27 -6 c9 -11 28 -4 25 9 c13 0 15 16 0 16 Z"/><path class="k thin" d="M12 -8 c5 -7 14 -1 9 5 M30 -6 c5 -5 11 0 7 4"/><rect x="-18" y="-34" width="88" height="54" fill="transparent" class="hit"/></g></g>`;
+S += cloud(176, 172, 0.7, 'c1') + cloud(292, 262, 0.95, 'c2') + cloud(8, 396, 1.15, 'c3') + '</g>';
 // 远处的屋脊
 S += `<path class="f-navy" d="M-8 600 V540 H26 L44 518 H98 L116 540 H150 V506 L172 484 L194 506 V540 H228 L248 516 H312 L330 540 H374 V600 Z"/>`;
 // 窗户：点一下关灯 / 开灯
@@ -277,40 +272,24 @@ for (let x = 8; x < 366; x += 24) S += `<circle class="ink" cx="${x}" cy="638" r
 // 发射台：屋脊上一张小红案
 S += `<path class="f-red k" d="M155 618 v-6 h56 v6 Z"/><path class="f-ochre k thin" d="M163 612 v-4 h40 v4 Z"/>`;
 
-// 夜空顶部一层：月亮 + 两朵云，按屏宽缩放、贴顶边（题签在左上、黄历在右上，月亮落在两者之间偏左）
-let TOP = `<g class="tap" data-tap="moon" data-id="moon"><g class="moon-bob"><circle class="f-cream k" cx="150" cy="104" r="30"/><path class="k thin" d="M131 115 q19 10 40 -3 M137 124 q13 6 26 -2 M133 94 q8 -8 17 -6"/><circle cx="150" cy="104" r="38" fill="transparent" class="hit"/></g></g>`;
-TOP += cloud(186, 166, 0.72, 'c1') + cloud(250, 236, 0.9, 'c2');
-document.getElementById('frame').innerHTML = `<svg class="scene" viewBox="0 0 366 652" preserveAspectRatio="xMidYMax slice">${dbl(S)}</svg><svg class="scene-top" viewBox="0 0 366 300" preserveAspectRatio="xMidYMin meet">${dbl(TOP)}</svg>`;
+document.getElementById('frame').innerHTML = `<svg class="scene" viewBox="0 0 366 652" preserveAspectRatio="xMidYMax slice">${dbl(S)}</svg>`;
 document.getElementById('sprites').innerHTML = `<svg class="scene" viewBox="0 0 366 652" preserveAspectRatio="xMidYMax slice"><g id="tubes"></g><g transform="translate(303 625)"><g class="nian" data-pose="idle"><g class="n-bob"><image href="nian.png" x="-56" y="-118" width="112" height="117.5"/><g class="p-ears"><path d="M-46 -112 l-7 -11 M-58 -98 l-12 -5 M46 -112 l7 -11 M58 -98 l12 -5" fill="none" stroke="#e8a93a" stroke-width="4" stroke-linecap="round"/></g></g></g></g></svg>`;
 
 SkyMotion.attach(document.getElementById('frame')); // 孔明灯、流星、闪烁的星：见 motion.js
 
-// ---------- 夜空里的小互动：点云、月亮、灯笼、窗户 ----------
+// ---------- 夜空里的小互动：点云、灯笼、窗户（月亮不动） ----------
 // 每样东西在“套印”的两层（色块层 + 墨线层）里各有一份，用 data-id 找到两份一起动
 (() => {
   const frame = document.getElementById('frame'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const both = (id) => frame.querySelectorAll(`[data-id="${id}"]`);
   const replay = (els, cls) => els.forEach((e) => { e.classList.remove(cls); void e.getBoundingClientRect(); e.classList.add(cls); });
   const fx = (kind, ms) => { if (window.Sky && Sky.pip) { Sky.pip(kind); Sky.buzz(ms || 8); } };
-  // 点云或月亮：从点的地方弹出几粒小纸屑（米白 / 赭黄四角星），往外飞一点就消失
-  function puff(svg, x, y, n, colors) {
-    if (still) return; const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'tap-puff'); svg.append(g);
-    for (let k = 0; k < n; k++) {
-      const a = -Math.PI / 2 + (k - (n - 1) / 2) * 0.62 + (Math.random() - 0.5) * 0.3, d = 14 + Math.random() * 10, r = 2.4 + Math.random() * 1.6, q = r * 0.3;
-      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      p.setAttribute('d', `M0 ${-r} L${q} ${-q} L${r} 0 L${q} ${q} L0 ${r} L${-q} ${q} L${-r} 0 L${-q} ${-q}Z`); p.setAttribute('fill', colors[k % colors.length]); g.append(p);
-      p.animate([{ transform: `translate(${x}px, ${y}px) scale(.4)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * d}px, ${y + Math.sin(a) * d}px) scale(1) rotate(45deg)`, opacity: 1, offset: 0.6 }, { transform: `translate(${x + Math.cos(a) * d * 1.2}px, ${y + Math.sin(a) * d * 1.2 + 6}px) scale(.6) rotate(90deg)`, opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.2,.7,.3,1)' });
-    }
-    setTimeout(() => g.remove(), 700);
-  }
-  const svgPoint = (svg, e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
   let winTimer;
   frame.addEventListener('click', (e) => {
     const t = e.target.closest && e.target.closest('[data-tap]'); if (!t) return;
     if (!document.getElementById('cardWrap').hidden) return; // 祝福卡开着时不抢戏
     const kind = t.dataset.tap, id = t.dataset.id, svg = t.ownerSVGElement, fills = svg.querySelector('.fills');
-    if (kind === 'cloud') { replay(both(id), 'boing'); const p = svgPoint(svg, e); puff(svg, p.x, p.y - 6, 3, ['#f2e6cf', '#e8bc70']); fx('cloud', 10); }
-    else if (kind === 'moon') { replay(both(id), 'wobble'); const p = svgPoint(svg, e); puff(svg, p.x, p.y - 10, 5, ['#e8bc70', '#f2e6cf', '#e8a93a']); fx('moon', 12); }
+    if (kind === 'cloud') { replay(both(id), 'boing'); fx('cloud', 10); }
     else if (kind === 'lamp') {
       const n = +t.dataset.n; replay(both(id), 'swing'); fx('lamp', 8);
       // 绳子连着：左右邻居晚一点、轻一点地跟着晃
