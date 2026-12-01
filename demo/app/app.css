@@ -151,8 +151,9 @@ html[lang="en"] .wx-guide-text { letter-spacing: 0; font-size: 21px; }
 
 /* P1-3 仓库：匿名的盖一枚朱红“贺”字小印；筒上了发射台，那格留一个虚线轮廓 */
 .dp-name.dp-anon { display: grid; place-items: center; width: 16px; height: 16px; max-width: none; margin: 2px auto 0; padding: 0; background: var(--red); color: var(--paper); border: 1px solid var(--ink); font: 400 11px/1 var(--han); letter-spacing: 0; rotate: 5deg; }
-.dp.out .dp-art { visibility: visible; outline: 1.5px dashed rgba(29, 26, 23, .55); outline-offset: -1px; border-radius: 3px; }
-.dp.out .dp-art img { opacity: 0; }
+/* 正在发射台上的那支：仓库里留一个淡淡的影子，不画虚线框 */
+.dp.out .dp-art { visibility: visible; }
+.dp.out .dp-art img { opacity: .22; filter: grayscale(.4); }
 .depot-finale { border: 0; background: none; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-decoration: underline dotted 1.5px; text-underline-offset: 3px; }
 .ds-head { position: relative; padding-right: 48px; min-height: 30px; }
 .ds-head .sheet-close { top: -9px; right: -8px; }

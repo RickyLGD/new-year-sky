@@ -224,7 +224,8 @@
         const anonSeal = st.after && st.view === 'owner' && it.anon;
         const label = !st.after ? (it.mine && st.view === 'friend' ? t('lblMine') : '') : (st.view === 'owner' ? it.name : it.mine ? t('lblMine') : t('lblFriend'));
         const nameHtml = anonSeal ? `<span class="dp-name dp-anon" role="img" aria-label="${escH(t('anon'))}">贺</span>` : `<span class="dp-name">${label ? escH(label) : '&nbsp;'}</span>`;
-        return `<button class="dp${it.opened ? ' done' : ''}${st.onPad === i ? ' out' : ''}${dropLast && i === st.items.length - 1 ? ' new' : ''}${it.landing === 1 ? ' landing' : it.landing === 2 ? ' landed' : ''}" data-i="${i}"><span class="dp-art">${T.tubeIcon(it, i)}</span>${nameHtml}</button>`;
+        const lit = it.opened || (st.onPad === i && st.busy); // 已经点燃升空的那支，不等收下祝福，立刻算“已放”
+        return `<button class="dp${lit ? ' done' : ''}${st.onPad === i && !st.busy ? ' out' : ''}${dropLast && i === st.items.length - 1 ? ' new' : ''}${it.landing === 1 ? ' landing' : it.landing === 2 ? ' landed' : ''}" data-i="${i}"><span class="dp-art">${T.tubeIcon(it, i)}</span>${nameHtml}</button>`;
       }).join('');
     }
     function renderDepot(dropLast) {
@@ -312,7 +313,7 @@
       for (const f of fws) {
         if (f.burst) continue;
         const p = (now - f.born) / f.dur; if (p < 0) continue;
-        if (!f.started) { f.started = true; whoosh(f.dur / 1000); const g = tubesEl.querySelector(`.tube[data-i="${T.depot ? f.i : f.i % MAX}"]`); if (g) { g.classList.add('fired'); setTimeout(() => g.classList.add('spent'), 500); } }
+        if (!f.started) { f.started = true; whoosh(f.dur / 1000); const g = tubesEl.querySelector(`.tube[data-i="${T.depot ? f.i : f.i % MAX}"]`); if (g) { g.classList.add('fired'); setTimeout(() => g.classList.add('spent'), 500); } if (T.depot) { const d = $(`#depotRow .dp[data-i="${f.i}"]`); if (d) { d.classList.remove('out'); d.classList.add('done'); } } }
         const q = Math.min(p, 1), [rx, ry] = f.at(q);
         T.rocket(ctx, f, q, rx, ry, f.at);
         // 炸开后先让满开的烟花完整停留，2.3 秒后（开始往下坠时）祝福卡才落下
