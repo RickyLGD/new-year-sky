@@ -107,7 +107,6 @@ html[lang="en"] .dp.done::after { content: 'Lit'; font-family: Georgia, serif; f
 @media (max-height: 600px) { .is-after .cal.cal-tear { scale: .74; } }
 .nian.leap .n-bob { animation: nLeap .7s cubic-bezier(.3, 0, .4, 1) 3; }
 @keyframes nLeap { 0%, 100% { transform: translateY(0) scale(1.06, .94); } 45% { transform: translateY(-26px) scale(.95, 1.06); } }
-.lantern.cheer { animation-iteration-count: 1; animation-fill-mode: both; }
 /* 零点后主按钮外圈呼吸几下：提示“从这里开始” */
 .btn.hint:not(.is-hold) { animation: holdHint 1.4s ease-in-out infinite; }
 

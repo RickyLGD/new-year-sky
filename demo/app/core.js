@@ -145,6 +145,17 @@
   }
   let sizzle;
   function fizz(on) { if (on) { if (!audio()) return; const n = noise(3), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'highpass'; f.frequency.value = 3200; g.gain.value = 0.05; n.loop = true; n.connect(f).connect(g).connect(master); n.start(); sizzle = n; } else if (sizzle) { try { sizzle.stop(); } catch (e) {} sizzle = null; } }
+  // 点夜空里的小东西时的轻声：云“啵”一下往下弯，灯笼和孔明灯像风铃，月亮一声低一点的铃，窗户是开关的“嗒”
+  function pip(kind) {
+    if (!audio()) return; const t = ac.currentTime + 0.01;
+    const tone = (f0, f1, type, peak, dur, at = 0) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + at); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + at + dur * 0.6);
+      g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(peak, t + at + 0.006); g.gain.exponentialRampToValueAtTime(0.0005, t + at + dur); o.connect(g).connect(master); o.start(t + at); o.stop(t + at + dur + 0.02); };
+    if (kind === 'cloud') { tone(330, 190, 'sine', 0.16, 0.26); tone(660, 380, 'sine', 0.04, 0.18); }
+    else if (kind === 'lamp') { const f = 1046 * Math.pow(2, (Math.floor(Math.random() * 5) * 2) / 12); tone(f, 0, 'triangle', 0.06, 0.5); tone(f * 2.01, 0, 'sine', 0.025, 0.35, 0.01); }
+    else if (kind === 'moon') { tone(523, 0, 'sine', 0.09, 0.9); tone(784, 0, 'sine', 0.05, 0.8, 0.09); tone(1046, 0, 'sine', 0.035, 0.7, 0.18); }
+    else if (kind === 'win') { const n = noise(), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = 2400; g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.04); n.connect(f).connect(g).connect(master); n.start(t); n.stop(t + 0.05); }
+    else if (kind === 'kongming') { tone(1568, 0, 'sine', 0.045, 0.6); tone(2093, 0, 'sine', 0.025, 0.5, 0.06); }
+  }
   let touched = false;
   addEventListener('pointerdown', () => (touched = true), { capture: true });
   function buzz(p) { if (!touched) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
@@ -152,6 +163,7 @@
   // ================= 主程序 =================
   window.Sky = { shapeR, nian, clamp, back, SHAPE_NAME };
   window.Sky.mute = (v) => { soundOn = !v; }; // 测试时 ?mute=1 关声音
+  window.Sky.pip = pip; window.Sky.buzz = (p) => buzz(p);
   window.startSky = function (T) {
     const $ = (s) => document.querySelector(s);
     const stage = $('#stage'), cv = $('#fx'), ctx = cv.getContext('2d');
@@ -412,7 +424,7 @@
       if (!T.finale || !st.items.length || st.view !== 'owner') return;
       $('#cardBody').innerHTML = T.finale(st.items); const cb = $('#cardClose'); cb.dataset.t = 'close'; cb.textContent = t('close');
       const w = $('#cardWrap'); w.classList.remove('fresh'); w.classList.add('finale'); w.hidden = false; buzz(15); tick();
-      // 每页第一次打开收尾卡：孔明灯从屋顶升起，飘在卡片两边（不放烟花）
+      // 每页第一次打开收尾卡：划过三颗流星（不放烟花，也不放一群孔明灯）
       if (!openFinale.lit && window.SkyMotion && SkyMotion.cheer) { openFinale.lit = true; SkyMotion.cheer(); }
     }
     // 收下祝福：仓库模式下这束烟花散去，筒记为“已放”，可以点下一支

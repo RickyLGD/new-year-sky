@@ -92,6 +92,11 @@
       sway.prepend(glow);
       lantern.append(sway);
       box.append(lantern);
+      // 点一下孔明灯：灯火一亮、往上一蹿，再慢慢落回原来的轨道
+      sway.querySelector('svg').addEventListener('click', (e) => {
+        e.stopPropagation(); sway.classList.remove('flare'); void sway.offsetWidth; sway.classList.add('flare');
+        if (window.Sky && Sky.pip) { Sky.pip('kongming'); Sky.buzz(8); }
+      });
     });
 
     if (still) return;
@@ -103,6 +108,7 @@
     };
     setTimeout(auto, 3500);
     frame.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('[data-tap]')) return; // 点到了云、月亮、灯笼、窗户：那边自己有反应，不再放流星
       const r = box.getBoundingClientRect(), k = r.width / 366 || 1;
       const x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
       if (y > 500) return;                       // rooftops and below: not sky
@@ -110,17 +116,11 @@
     });
   }
 
-  // Midnight, once: a flock of lanterns rises from the rooftops together, and three shooting stars cross the sky.
+  // Midnight / finale: three shooting stars cross the sky. (The flock of lanterns was removed on 12-01: the user found it ugly.)
   // No fireworks here: fireworks only ever come from a friend's tube, one at a time.
   function cheer() {
     if (!box || still) return;
     [[300, 250], [250, 300], [330, 340]].forEach(([x, y], i) => setTimeout(() => meteor(x, y, true), 250 + i * 420));
-    [[40, 560, 18], [96, 572, 22], [150, 566, 16], [214, 552, 24], [272, 548, 17], [330, 556, 20]].forEach(([x, y, size], i) => {
-      const L = el('lantern cheer'), sway = el('lantern-sway'), glow = el('lantern-glow'), period = 9 + i * 0.6, delay = i * 0.18;
-      L.style.cssText = `left:${x}px;top:${y}px;--size:${(size * 1.15).toFixed(1)}px;--rise:${-(300 + i * 23)}px;--period:${period}s;--delay:${delay}s;--sway:${(3.2 + i * 0.3).toFixed(1)}s`;
-      sway.innerHTML = LANTERN_SVG; sway.prepend(glow); L.append(sway); box.append(L);
-      setTimeout(() => L.remove(), (period + delay) * 1000 + 200);
-    });
   }
   // After midnight, a friend's sky is quieter than the owner's (no fireworks for them): more shooting stars instead.
   function setLively(on) { lively = !!on; }
