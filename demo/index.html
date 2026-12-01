@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>跨年夜空 · 演示</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --page: #2a2622; --ink: #1d1a17; --paper: #f2e6cf; --red: #d8402b; --ochre: #e8a93a; --indigo: #243b78; --navy: #172a5c;
+    --han: "Libian SC", "Baoli SC", "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", serif;
+    --song: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; background: var(--navy); color: var(--paper); font-family: var(--song);
+    padding: calc(22px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    background-image: radial-gradient(rgba(242,230,207,.07) 1px, transparent 1.2px); background-size: 5px 5px; }
+  main { max-width: 440px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  header img { width: 64px; height: 64px; object-fit: contain; }
+  h1 { font-family: var(--han); font-size: 30px; margin: 0; letter-spacing: .06em; color: var(--paper); text-shadow: 2px 2px 0 var(--red); }
+  .sub { margin: 4px 0 18px; font-size: 14px; line-height: 1.7; color: rgba(242,230,207,.8); }
+  .seal { display: inline-block; border: 2px solid var(--red); color: var(--red); background: var(--paper); font-family: var(--han); font-size: 13px; padding: 1px 6px; transform: rotate(-4deg); margin-left: 2px; }
+  ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  a.card { display: flex; gap: 12px; align-items: flex-start; text-decoration: none; color: var(--ink); background: var(--paper);
+    border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--red); padding: 14px 14px 13px; border-radius: 3px; transition: transform .08s, box-shadow .08s; }
+  a.card:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--red); }
+  .n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: var(--paper); display: grid; place-items: center; font-family: var(--han); font-size: 18px; border: 2px solid var(--ink); }
+  .t { min-width: 0; }
+  .t b { display: block; font-family: var(--han); font-size: 19px; letter-spacing: .03em; margin-bottom: 3px; }
+  .t span { display: block; font-size: 13.5px; line-height: 1.6; color: #4a3f35; }
+  .t i { display: block; font-style: normal; font-size: 12.5px; margin-top: 5px; color: var(--indigo); }
+  h2 { font-family: var(--han); font-size: 18px; font-weight: normal; color: var(--ochre); margin: 24px 0 10px; letter-spacing: .08em; }
+  .note { font-size: 13px; line-height: 1.75; color: rgba(242,230,207,.78); margin: 22px 0 0; border-top: 1px dashed rgba(242,230,207,.3); padding-top: 14px; }
+  .note b { color: var(--ochre); font-weight: normal; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="app/nian.png" alt=""><div><h1>跨年夜空</h1></div></header>
+  <p class="sub">演示版 <span class="seal">样</span>　点一个场景直接进去。所有数据只存在这台手机里，不会发给任何人。建议打开声音。</p>
+
+  <h2>朋友这边</h2>
+  <ol>
+    <li><a class="card" href="#" data-demo="friend"><span class="n">一</span><span class="t"><b>收到邀请，放一支烟花</b><span>你是小雨的朋友：选烟花筒和花型、写一句祝福、放进仓库。</span><i>放完后按钮会变成“我也要一片跨年夜空”</i></span></a></li>
+  </ol>
+
+  <h2>主人这边</h2>
+  <ol>
+    <li><a class="card" href="#" data-demo="fresh"><span class="n">二</span><span class="t"><b>从头开一片夜空</b><span>首页 → 起名字 → 拿到邀请链接，看看分享面板。</span></span></a></li>
+    <li><a class="card" href="#" data-demo="before"><span class="n">三</span><span class="t"><b>零点前：看仓库攒烟花</b><span>朋友们已经放进来 12 支，祝福锁着，年兽陪你等。</span></span></a></li>
+    <li><a class="card" href="#" data-demo="countdown"><span class="n">四</span><span class="t"><b>零点倒数仪式</b><span>打开约 15 秒后就到零点：大倒数 → 撕黄历 → 盖印章 → 年兽跳、孔明灯。</span><i>别切走，等着就好</i></span></a></li>
+    <li><a class="card" href="#" data-demo="after"><span class="n">五</span><span class="t"><b>零点后：一支一支放</b><span>点仓库里的筒 → 上发射台 → 按住点燃 → 炸开 → 祝福卡。</span></span></a></li>
+    <li><a class="card" href="#" data-demo="late"><span class="n">六</span><span class="t"><b>迟到版</b><span>零点过后才第一次打开：没有撕页，只有孔明灯和一句“元旦快乐！”</span></span></a></li>
+    <li><a class="card" href="#" data-demo="finale"><span class="n">七</span><span class="t"><b>放完最后一支 → 全家福</b><span>只剩最后 1 支没放，点燃它，看收尾卡。</span></span></a></li>
+  </ol>
+
+  <h2>English</h2>
+  <ol>
+    <li><a class="card" href="#" data-demo="countdown" data-lang="en"><span class="n">八</span><span class="t"><b>英文版 · 零点倒数</b><span>Same countdown and launch flow, in English.</span></span></a></li>
+  </ol>
+
+  <p class="note">每个场景都从干净的状态开始。进去以后，屏幕右边缘有个 <b>DEV</b> 小签，可以随时切主人或朋友、假装到零点、塞更多烟花、模拟断网。<br>这是演示版，正式上线的页面不会有 DEV 小签和“样”字。</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var DEFAULT_UNLOCK = Date.UTC(2026, 11, 31, 16, 0, 0);
+  var MSG = { zh: [['元旦快乐！明年一起去看海', '小林'], ['拿到心仪offer', '阿哲'], ['天天开心，少熬夜', ''], ['考试全过！', '室友'], ['谢谢你今年一直在', '王同学'], ['年年暴富', '阿哲'], ['早日脱单哈哈哈', '豆豆'], ['身体健康，万事如意', '学姐'], ['明年也要一起吃火锅', 'Momo'], ['愿你被这个世界温柔以待', ''], ['新的一年也要好好吃饭', '阿哲'], ['冲冲冲！', '小林']],
+    en: [['Happy New Year! Beach trip next summer?', 'Lin'], ['Land that dream offer', 'Zhe'], ['Stay happy, sleep more', ''], ['Ace every exam!', 'Roomie'], ['Thanks for being there this year', 'Wang'], ['Get rich', 'Zhe'], ['Hotpot again soon', 'Momo'], ['Good health, all the best', ''], ['See you at the airport', 'Lin'], ['More sunsets together', ''], ['Proud of you', 'Zhe'], ['Let’s go!', 'Momo']] };
+  var SHAPES = ['ju', 'xin', 'xing'];
+  function hex(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function id10() { var c = 'abcdefghjkmnpqrstuvwxyz23456789', a = new Uint8Array(10), s = ''; crypto.getRandomValues(a); for (var i = 0; i < 10; i++) s += c[a[i] % c.length]; return s; }
+  function uuid() { return crypto.randomUUID ? crypto.randomUUID() : hex(16).replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'); }
+  function wipe() { try { Object.keys(localStorage).filter(function (k) { return /^nys(mock)?\./.test(k); }).forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {} }
+
+  function setup(kind, lang) {
+    wipe();
+    localStorage.setItem('nys.lang', lang);
+    if (kind === 'fresh') return 'app/?lang=' + lang;
+    var sid = id10(), key = hex(24), now = Date.now(), owner = lang === 'en' ? 'Yu' : '小雨';
+    var unlock = { friend: DEFAULT_UNLOCK, before: DEFAULT_UNLOCK, countdown: now + 16000, after: now - 3600e3, late: now - 60000, finale: now - 3600e3 }[kind];
+    var n = { friend: 7, before: 12, countdown: 12, after: 12, late: 12, finale: 6 }[kind], list = MSG[lang], fws = [];
+    for (var i = 0; i < n; i++) {
+      var m = list[i % list.length];
+      fws.push({ id: uuid(), sky_id: sid, friend_hash: 'seed' + hex(16), tube: i % 5, shape: SHAPES[i % 3], message: m[0], signer: m[1],
+        opened_at: kind === 'finale' && i < n - 1 ? now - 600000 + i * 1000 : null, created_at: now - (n - i) * 60000 });
+    }
+    var db = { skies: {}, fireworks: fws };
+    db.skies[sid] = { id: sid, owner_key: key, owner_name: owner, lang: lang, unlock_at: unlock, is_test: false, created_at: now - 86400e3 };
+    localStorage.setItem('nysmock.db', JSON.stringify(db));
+    // 主人的钥匙记在“我”名下；朋友场景换成朋友 1 的身份
+    localStorage.setItem('nys.owner.' + sid, key);
+    localStorage.setItem('nys.mine', sid);
+    localStorage.setItem('nysmock.persona', kind === 'friend' ? 'f1' : 'me');
+    if (kind === 'friend') { localStorage.setItem('nysmock.friends', '1'); localStorage.setItem('nysmock.lastFriend', 'f1'); }
+    // 已经演过零点仪式的场景：直接进入放烟花
+    if (kind === 'after' || kind === 'finale') localStorage.setItem('nys.cheer.' + sid, '1');
+    return 'app/?s=' + sid + '&lang=' + lang;
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-demo]'); if (!a) return;
+    e.preventDefault();
+    location.href = setup(a.dataset.demo, a.dataset.lang || 'zh');
+  });
+})();
+</script>
+</body>
+</html>
