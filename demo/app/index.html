@@ -71,10 +71,22 @@
   .pad-disc { fill: var(--paper); filter: url(#edge); }
   .pad-ring { fill: none; stroke: var(--ochre); stroke-width: 2; stroke-dasharray: 3 7; transform-box: fill-box; transform-origin: 50% 50%; animation: twirl 24s linear infinite; }
   .tube.spent .pad-disc, .tube.spent .pad-ring, .tube.fired .pad-spark { display: none; }
-  /* 引信火花：按住时在筒顶的星形引信头上闪，越按越大 */
-  .pad-spark { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
-  .stage.arming .pad-spark { opacity: 1; scale: calc(.6 + var(--fp, 0) * .8); animation: sparkFlick .12s steps(2) infinite; }
-  @keyframes sparkFlick { 50% { rotate: 22deg; opacity: .7; } }
+  /* 引信：每支筒顶一根墨线。发射台上这根线是矢量画的，按住时火头沿着线从顶端往下烧，烧过的部分消失 */
+  .fuse-line { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+  .tube.fired .fuse-line { display: none; }
+  /* 火头：一颗米白芯 + 赭黄底，外面两组火星轮流闪（噼啪），再往外甩几粒小火星、落下来。全是平涂色块，不用发光渐变 */
+  .spark-at { pointer-events: none; }
+  .pad-spark { opacity: 0; }
+  .stage.arming .pad-spark { opacity: 1; scale: calc(.8 + var(--fp, 0) * .25); }
+  .tube.fired .pad-spark { display: none; }
+  .pad-spark .sp-a, .pad-spark .sp-b { stroke-linecap: round; stroke-width: .95; }
+  .stage.arming .pad-spark .sp-a { animation: spA .16s steps(1) infinite; }
+  .stage.arming .pad-spark .sp-b { animation: spA .16s steps(1) infinite reverse; }
+  @keyframes spA { 0% { opacity: 1; } 50% { opacity: 0; } }
+  .pad-spark .sp-p { opacity: 0; }
+  .stage.arming .pad-spark .sp-p { animation: spFly .5s cubic-bezier(.2,.6,.4,1) infinite; animation-delay: var(--d); }
+  @keyframes spFly { 0% { opacity: 1; translate: 0 0; } 60% { opacity: 1; } 100% { opacity: 0; translate: var(--dx) var(--dy); } }
+  @media (prefers-reduced-motion: reduce) { .stage.arming .pad-spark .sp-p { animation: none; } }
   .stage.arming-late .tube .tube-in { animation: nShiver .1s linear infinite; }
 
   .hdr { display: none; }
@@ -284,12 +296,35 @@ const set = (el, html) => { const e = document.getElementById(el); if (e.dataset
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const TUBE_KIND = ['jing', 'mei', 'yun', 'zhu', 'lian'];
-// 引信火花：8 根短火星（赭黄 / 米白 / 朱红），画在筒顶星形引信头上（筒图 123×260 里星心约在 (80,22)，换算到筒的坐标是 (4,-50)）
-const SPARK = Array.from({ length: 8 }, (_, k) => { const a = k * Math.PI / 4 + (k % 2) * 0.2, r1 = k % 2 ? 7 : 11;
-  return `<path d="M${(Math.cos(a) * 2.5).toFixed(1)} ${(Math.sin(a) * 2.5).toFixed(1)} L${(Math.cos(a) * r1).toFixed(1)} ${(Math.sin(a) * r1).toFixed(1)}" stroke="${['#e8a93a', '#f2e6cf', '#d8402b'][k % 3]}" stroke-width="2.2" stroke-linecap="round"/>`; }).join('') + '<circle r="2.6" fill="#f2e6cf"/>';
-const TUBE = (it, i) => `<circle class="pad-disc" cx="0" cy="-29" r="28"/><circle class="pad-ring" cx="0" cy="-29" r="34"/>`
-  + `<image class="tb" href="tubes/${TUBE_KIND[it.ink % 5]}.png" x="-13" y="-54.3" width="26" height="54.3"/><rect data-mouth x="-1" y="-40.5" width="2" height="2" fill="none"/>`
-  + `<g class="pad-spark" transform="translate(4 -50)">${SPARK}</g>`;
+// 筒图（去掉了星星）：每张的原图宽高和引信根的 x，单位是原图像素。引信在原图坐标里画，再整体缩放到筒的坐标
+const TUBE_GEO = { jing: [126, 261, 63], lian: [124, 260, 62], mei: [125, 262, 62], yun: [123, 260, 61], zhu: [125, 260, 62] };
+const FUSE_D = (cx) => `M${cx} 64 C${cx - 3} 46 ${cx + 9} 36 ${cx + 5} 16`; // 和 tubes/*.png 里烤进去的那根线同一条曲线
+// 火头（筒的坐标，1 单位约等于屏幕上 1.4 像素）：芯 + 两组轮流闪的火星 + 往外甩、往下落的小火星
+const SPARK = (() => {
+  const ray = (a, r0, r1, c, cls) => `<path class="${cls}" d="M${(Math.cos(a) * r0).toFixed(2)} ${(Math.sin(a) * r0).toFixed(2)} L${(Math.cos(a) * r1).toFixed(2)} ${(Math.sin(a) * r1).toFixed(2)}" stroke="${c}"/>`;
+  let h = '';
+  // 角度和长短都故意不齐，像手刻的火星，不像齿轮
+  const JA = [0, .32, -.18, .45, -.36, .12], LA = [5.4, 3.7, 4.8, 3.4, 5.1, 4], JB = [.22, -.3, .4, -.12, .3, -.42], LB = [3.8, 4.9, 3.5, 4.5, 3.7, 5.2];
+  for (let k = 0; k < 6; k++) h += ray(-Math.PI / 2 + k * Math.PI / 3 + JA[k], 2.3, LA[k], k % 2 ? '#d8402b' : '#e8a93a', 'sp-a');
+  for (let k = 0; k < 6; k++) h += ray(-Math.PI / 2 + Math.PI / 6 + k * Math.PI / 3 + JB[k], 2.3, LB[k], k % 2 ? '#f2e6cf' : '#e8a93a', 'sp-b');
+  const P = [[-6, -5, 0], [7, -3, .12], [-3, 5, .24], [5, 6, .36], [-8, 2, .08], [2, -7, .3]];
+  h += P.map(([dx, dy, d], k) => `<circle class="sp-p" r="${k % 2 ? .7 : .9}" fill="${['#f2e6cf', '#e8a93a', '#d8402b'][k % 3]}" style="--dx:${dx}px;--dy:${dy + 4}px;--d:${d}s"/>`).join('');
+  return h + '<circle r="2.1" fill="#e8a93a"/><circle r="1.1" fill="#f2e6cf"/>';
+})();
+const TUBE = (it, i) => { const k = TUBE_KIND[it.ink % 5], [W, H, cx] = TUBE_GEO[k], sx = 26 / W, sy = 54.3 / H;
+  return `<circle class="pad-disc" cx="0" cy="-29" r="28"/><circle class="pad-ring" cx="0" cy="-29" r="34"/>`
+  + `<image class="tb" href="tubes/${k}-pad.png?v=2" x="-13" y="-54.3" width="26" height="54.3" preserveAspectRatio="none"/><rect data-mouth x="-1" y="-40.5" width="2" height="2" fill="none"/>`
+  + `<g transform="translate(-13 -54.3) scale(${sx.toFixed(5)} ${sy.toFixed(5)})"><path class="fuse-line" d="${FUSE_D(cx)}" style="stroke-width:${(1.25 / sx).toFixed(2)}"/></g>`
+  + `<g class="spark-at" data-sx="${sx}" data-sy="${sy}" transform="translate(${(-13 + (cx + 5) * sx).toFixed(2)} ${(-54.3 + 16 * sy).toFixed(2)})"><g class="pad-spark">${SPARK}</g></g>`; };
+// 按住点燃的进度 p（0→1）：引信从顶端往下烧短，火头跟着走；p=1 烧到底（马上升空）
+function FUSE(p) {
+  const path = document.querySelector('.tube .fuse-line'), at = document.querySelector('.tube .spark-at'); if (!path || !at) return;
+  const L = path.getTotalLength(), left = L * (1 - p), pt = path.getPointAtLength(left);
+  path.style.strokeDasharray = p > 0 ? `${left.toFixed(2)} ${L.toFixed(2)}` : '';
+  path.style.visibility = p >= 1 ? 'hidden' : '';
+  const sx = +at.dataset.sx, sy = +at.dataset.sy;
+  at.setAttribute('transform', `translate(${(-13 + pt.x * sx).toFixed(2)} ${(-54.3 + pt.y * sy).toFixed(2)})`);
+}
 
 // 花型 → 会炸出来的两张图（同一花型两张长得像，轮流用）。id 是后台校验用的老名字，不改；名字按图的长相起：ju=团花、xin=垂柳、xing=星光
 const FW_BY_SHAPE = { ju: ['mei', 'yuan'], xin: ['liu', 'caihong'], xing: ['xingguang', 'huan'] };

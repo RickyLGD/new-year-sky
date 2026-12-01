@@ -548,12 +548,12 @@
     }
     // 主人：筒上了发射台以后，按住底部按钮点燃引信，烧完才升空
     const ARM = 1000, mb = $('#mainBtn'); let arming = false, armRaf, armT, armBuzz, armT0;
-    function armEnd() { if (!arming) return; arming = false; st.arming = false; if (performance.now() - armT0 < ARM - 30) { toast(t('holdLonger')); setPose('ears', 700); } else tick(); cancelAnimationFrame(armRaf); clearTimeout(armT); clearInterval(armBuzz); fizz(false); mb.classList.remove('burning'); mb.style.setProperty('--p', 0); stage.classList.remove('arming', 'arming-late'); stage.style.setProperty('--fp', 0); }
+    function armEnd() { if (!arming) return; arming = false; st.arming = false; const ok = performance.now() - armT0 >= ARM - 30; if (T.fuse) T.fuse(ok ? 1 : 0); if (!ok) { toast(t('holdLonger')); setPose('ears', 700); } else tick(); cancelAnimationFrame(armRaf); clearTimeout(armT); clearInterval(armBuzz); fizz(false); mb.classList.remove('burning'); mb.style.setProperty('--p', 0); stage.classList.remove('arming', 'arming-late'); stage.style.setProperty('--fp', 0); }
     function armStart(e) {
       if (!(T.depot && st.armed) || arming) return; e.preventDefault(); audio();
       arming = true; st.arming = true; armT0 = performance.now(); tick(); mb.classList.add('burning'); stage.classList.add('arming'); fizz(true); armBuzz = setInterval(() => buzz(12), 150);
       // 引信在筒上烧：火星越按越大，最后 40% 筒本身微微抖；按钮里的进度条留着作辅助
-      const step = (now) => { const p = clamp((now - armT0) / ARM); mb.style.setProperty('--p', p); stage.style.setProperty('--fp', p.toFixed(3)); stage.classList.toggle('arming-late', p > 0.6); if (arming) armRaf = requestAnimationFrame(step); };
+      const step = (now) => { const p = clamp((now - armT0) / ARM); mb.style.setProperty('--p', p); stage.style.setProperty('--fp', p.toFixed(3)); if (T.fuse) T.fuse(p); stage.classList.toggle('arming-late', p > 0.6); if (arming) armRaf = requestAnimationFrame(step); };
       armRaf = requestAnimationFrame(step);
       armT = setTimeout(() => { if (!arming) return; armT0 = -1e9; armEnd(); buzz([40, 30, 60]); ignite(); }, ARM);
     }
