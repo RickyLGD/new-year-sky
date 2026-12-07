@@ -3,86 +3,243 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>我的跨年夜空</title>
-<meta name="description" content="朋友往你的烟花仓库里放一支烟花、留一句元旦祝福；零点后你一支支放。">
-<style>[hidden]{display:none!important} body{margin:0}</style>
+<title>我的跨年夜空 · My New Year Sky</title>
+<meta name="description" content="朋友把新年祝福藏进烟花，北京时间元旦零点，你亲手一支支点燃。不用下载，不用注册，微信里就能玩。">
+<meta property="og:title" content="我的跨年夜空 · My New Year Sky">
+<meta property="og:description" content="朋友把新年祝福藏进烟花，元旦零点你亲手点燃。">
+<meta property="og:image" content="nian.png">
+<link rel="icon" href="nian.png">
+<style>
+  /* Same five "print blocks" as the game: indigo, vermilion, ochre, paper, ink */
+  :root { --page: #1a1815; --ink: #1d1a17; --paper: #f2e6cf; --paper-2: #fbf3e1; --red: #d8402b; --ochre: #e8a93a;
+    --indigo: #243b78; --navy: #172a5c; --muted: #6b6257;
+    --han: "Libian SC", "Baoli SC", "Songti SC", "STSong", serif; --song: "Songti SC", "STSong", "Noto Serif SC", serif;
+    --num: "Bodoni 72", Didot, "Songti SC", serif; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--page); color: var(--paper); font-family: var(--song); -webkit-text-size-adjust: 100%; }
+  a { color: inherit; }
+  [lang-en] { display: none; } body.en [lang-en] { display: revert; } body.en [lang-zh] { display: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-left)); }
+
+  /* top bar */
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; }
+  .logo { display: flex; align-items: center; gap: 10px; font: 400 20px var(--han); letter-spacing: .16em; text-decoration: none; }
+  .logo img { width: 34px; height: 34px; object-fit: contain; }
+  .lang { font: 700 13px var(--song); background: none; border: 1.5px solid #4a453c; color: var(--paper); padding: 6px 12px; cursor: pointer; }
+
+  /* hero: night print on the left side, phone with live demo on the right */
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; padding: 36px 0 64px; }
+  .eyebrow { display: inline-block; font: 700 12px var(--song); letter-spacing: .28em; color: var(--ochre); border: 1.5px solid var(--ochre); padding: 5px 10px 4px; }
+  h1 { font: 400 clamp(44px, 7vw, 76px)/1.08 var(--han); letter-spacing: .08em; margin: 18px 0 14px; }
+  h1 span { color: var(--red); }
+  .lead { font: 700 19px/1.75 var(--song); color: #e4d7bd; max-width: 30em; margin: 0 0 8px; }
+  .lead-en { font: 400 15px/1.6 Georgia, serif; color: #a79c86; max-width: 34em; margin: 0 0 26px; }
+  body.en .lead-en { display: none; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .btn { display: inline-block; text-decoration: none; background: var(--red); color: var(--paper); border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ochre);
+    padding: 15px 26px 13px; font: 400 21px/1 var(--han); letter-spacing: .18em; transition: transform .08s, box-shadow .08s; }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ochre); }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ochre); }
+  .btn.ghost { background: transparent; border-color: #5a5348; box-shadow: none; font-size: 17px; padding: 13px 18px 11px; }
+  .count { margin-top: 26px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font: 700 13px var(--song); color: #a79c86; letter-spacing: .08em; }
+  .count b { font: 700 30px var(--num); color: var(--paper); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .count small { font: 700 12px var(--song); margin-right: 6px; }
+
+  .phone { justify-self: center; width: 330px; height: 690px; border-radius: 46px; background: #050505; padding: 10px;
+    box-shadow: 0 0 0 2px #3a372f, 0 30px 80px rgba(0, 0, 0, .65), 0 0 120px rgba(36, 59, 120, .45); position: relative; }
+  .phone iframe { width: 390px; height: 816px; border: 0; border-radius: 38px; transform: scale(.79); transform-origin: 0 0; background: #000; display: block; }
+  .phone-cap { position: absolute; left: 0; right: 0; bottom: -34px; text-align: center; font: 700 12px var(--song); color: #8f8573; letter-spacing: .14em; }
+
+  /* paper sections */
+  .paper { background: var(--paper); color: var(--ink); position: relative; }
+  .paper::before { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .28;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .22  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .sec { padding: 72px 0; position: relative; }
+  .sec h2 { font: 400 34px/1.2 var(--han); letter-spacing: .16em; margin: 0 0 6px; }
+  .sec .h2-en { font: italic 400 16px Georgia, serif; color: var(--muted); margin: 0 0 40px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; counter-reset: s; }
+  .step { border: 2.5px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); background: var(--paper-2); padding: 22px 20px 20px; position: relative; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; top: -18px; left: 16px; width: 36px; height: 36px; display: grid; place-items: center;
+    background: var(--red); color: var(--paper); border: 2.5px solid var(--ink); font: 700 20px var(--num); }
+  .step .art { height: 92px; display: flex; align-items: flex-end; gap: 6px; margin: 6px 0 14px; }
+  .step .art img { height: 82px; }
+  .step h3 { font: 400 22px var(--han); letter-spacing: .1em; margin: 0 0 8px; }
+  .step p { font: 700 15px/1.7 var(--song); margin: 0; }
+  .step .en { font: 400 13.5px/1.55 Georgia, serif; color: var(--muted); margin-top: 8px; }
+  body.en .step .en { display: none; }
+  .bubble { align-self: center; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; padding: 6px 10px; font: 700 13px/1.4 var(--song); max-width: 150px; }
+  .lock { font: 400 40px var(--han); color: var(--red); align-self: center; margin-left: 6px; }
+
+  .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .why div { border-top: 3px solid var(--ink); padding-top: 14px; }
+  .why b { display: block; font: 400 21px var(--han); letter-spacing: .08em; margin-bottom: 8px; }
+  .why p { font: 700 14.5px/1.75 var(--song); margin: 0; }
+
+  .ink { background: var(--navy); color: var(--paper); }
+  .ink .h2-en { color: #a7b0cf; }
+  .demo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .card { display: block; text-decoration: none; border: 2px solid #3d4c86; padding: 22px; background: rgba(255, 255, 255, .03); transition: border-color .15s, transform .15s; }
+  .card:hover { border-color: var(--ochre); transform: translateY(-2px); }
+  .card b { font: 400 22px var(--han); letter-spacing: .1em; display: block; margin-bottom: 8px; }
+  .card p { margin: 0; font: 700 14.5px/1.7 var(--song); color: #d5d9ea; }
+  .card span { display: inline-block; margin-top: 12px; font: 700 13px var(--song); color: var(--ochre); letter-spacing: .1em; }
+
+  .final { text-align: center; padding: 84px 0 64px; }
+  .final h2 { font: 400 clamp(32px, 5vw, 46px)/1.25 var(--han); letter-spacing: .14em; margin: 0 0 14px; }
+  .final p { color: #b8ad97; font: 700 15px/1.7 var(--song); margin: 0 0 28px; }
+  footer { border-top: 1px solid #2f2b25; padding: 22px 0 40px; font: 700 12.5px/1.8 var(--song); color: #8a8070; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 56px; padding-top: 18px; }
+    .steps, .why, .demo-row { grid-template-columns: 1fr; }
+    .steps { gap: 34px; }
+  }
+  @media (max-width: 420px) {
+    .phone { width: 292px; height: 610px; border-radius: 40px; }
+    .phone iframe { transform: scale(.697); border-radius: 44px; }
+    .btn { font-size: 19px; padding: 14px 20px 12px; }
+  }
+</style>
 </head>
 <body>
-<style>
-  /* 单一深色样张墙：三台手机并排，横向可滑动 */
-  :root { --bg: #131210; --fg: #efe7d6; --muted: #a8a08e; --line: #2c2a25; --red: #d8402b;
-    --song: "Songti SC", "STSong", "Noto Serif SC", serif; color-scheme: dark; }
-  html, body { background: var(--bg); color: var(--fg); }
-  body { font-family: var(--song); }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); }
-  h1 { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: .12em; }
-  .sub { margin: 0; font-size: 13px; color: var(--muted); letter-spacing: .04em; flex-basis: 100%; }
-  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .ctl button { font: 700 13px var(--song); padding: 7px 13px; border: 1px solid #3a372f; background: none; color: #b9b19f; cursor: pointer; }
-  .ctl button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-  .ctl button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
-  main { display: flex; gap: 28px; padding-block: 24px 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); overflow-x: auto; scroll-snap-type: x mandatory; }
-  figure { margin: 0 auto; flex: none; width: min(390px, calc(100vw - 32px)); scroll-snap-align: center; }
-  figure:first-child { margin-left: auto; } figure:last-child { margin-right: auto; }
-  iframe { display: block; width: 100%; height: 780px; max-height: 82vh; border: 0; background: #000; box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(0, 0, 0, .6); }
-  figcaption { padding-top: 14px; }
-  figcaption b { font-size: 19px; font-weight: 900; letter-spacing: .1em; }
-  figcaption b i { font-style: normal; color: var(--red); margin-right: 8px; }
-  figcaption p { margin: 6px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
-  .fab, .ctl-close { display: none; }
-  /* 手机上：整页就是那片夜空，样张控制收进顶上一颗小按钮 */
-  @media (max-width: 600px) {
-    html, body { height: 100%; overflow: hidden; }
-    main { padding: 0; gap: 0; overflow: hidden; }
-    figure { width: 100vw; margin: 0; }
-    iframe { width: 100vw; height: 100vh; height: 100dvh; max-height: none; box-shadow: none; }
-    header { position: fixed; z-index: 10; left: 0; right: 0; top: 0; background: rgba(19, 18, 16, .97); padding-top: max(14px, env(safe-area-inset-top, 0px)); box-shadow: 0 12px 40px rgba(0, 0, 0, .6); transform: translateY(-105%); transition: transform .3s cubic-bezier(.2, .9, .3, 1); }
-    body.ctl-open header { transform: none; }
-    header .note { display: block; margin: 0; padding: 0; font-size: 12px; flex-basis: 100%; }
-    .ctl button { min-height: 40px; }
-    .fab { display: block; position: fixed; z-index: 9; left: 50%; top: max(8px, env(safe-area-inset-top, 0px)); translate: -50% 0; font: 700 12px var(--song); letter-spacing: .1em; padding: 6px 12px; border: 1px solid rgba(239, 231, 214, .35); border-radius: 999px; background: rgba(19, 18, 16, .55); color: var(--fg); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-    .ctl-close { display: block; margin-left: auto; font: 700 13px var(--song); padding: 8px 14px; border: 1px solid #3a372f; background: none; color: var(--fg); }
-    body > .note { display: none; }
-  }
-  .note { max-width: 70ch; margin: 0 auto; padding-block: 8px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); font-size: 12px; line-height: 1.8; color: #7d7667; }
-</style>
 
-<header>
-  <h1>我的跨年夜空</h1><a href="en/" lang="en" style="color:inherit">English</a><button class="ctl-close" id="ctlClose">收起</button>
-  <div class="ctl"><button id="demo" class="on">▶ 自动演示</button></div>
-  <div class="ctl"><button data-view="owner">主人视角</button><button data-view="friend">朋友视角</button></div>
-  <div class="ctl"><button data-after="0">零点前</button><button data-after="1">零点后</button></div>
-  <div class="ctl"><button id="many">试试 26 支</button></div>
-  <p class="sub">朋友往你的烟花仓库里放一支烟花、留一句祝福；北京时间 2027 年元旦零点后，你点哪支就放哪支。</p>
+<header class="wrap bar">
+  <a class="logo" href="./"><img src="nian.png" alt=""><span lang-zh>我的跨年夜空</span><span lang-en>My New Year Sky</span></a>
+  <button class="lang" id="lang" type="button">English</button>
 </header>
-<button class="fab" id="fab">样张控制 ▾</button>
-<main>
-  <figure><iframe src="woodblock.html" title="我的跨年夜空"></iframe></figure>
-</main>
-<p class="note">自动演示循环一遍完整流程：零点前仓库里有五支烟花，又有两位朋友各放进一支；到了零点，黄历翻到元旦，点仓库里的一支，它跳上发射台、亮出名字，按住按钮点燃引信后升空、在夜空里炸开，弹出祝福；收下后烟花散去，再点下一支。点一下手机就停止演示，可以自己操作：切到朋友视角点底部按钮，选一支筒、写祝福、放进仓库；切回主人视角和零点后，点仓库里的筒让它上发射台，再按住底部按钮点燃引信。这是样张，数据只留在你自己的浏览器里，不会发给任何人。</p>
+
+<section class="wrap hero">
+  <div>
+    <span class="eyebrow"><span lang-zh>2027 · 元旦零点 · 北京时间</span><span lang-en>NEW YEAR 2027 · BEIJING MIDNIGHT</span></span>
+    <h1 lang-zh>朋友把祝福<br>藏进<span>烟花</span></h1>
+    <h1 lang-en>Wishes hidden<br>in <span>fireworks</span></h1>
+    <p class="lead" lang-zh>建一片你自己的夜空，发给朋友。每人放一支烟花、藏一句话——零点前谁也看不到。元旦一到，你亲手一支支点燃。</p>
+    <p class="lead" lang-en>Make your own night sky and send it to friends. Each one leaves a firework with a wish inside, sealed until midnight. When the New Year arrives, you light them one by one.</p>
+    <p class="lead-en">Friends hide New Year wishes inside fireworks. At midnight, you light them one by one.</p>
+    <div class="cta">
+      <a class="btn" href="play.html" id="startBtn"><span lang-zh>建我的夜空</span><span lang-en>Make my sky</span></a>
+      <a class="btn ghost" href="#how"><span lang-zh>怎么玩</span><span lang-en>How it works</span></a>
+    </div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+  <div class="phone">
+    <iframe id="live" src="final/woodblock.html" title="New Year Sky live demo" loading="lazy"></iframe>
+    <div class="phone-cap"><span lang-zh>自动演示 · 点一下就能自己玩</span><span lang-en>Live demo · tap to play</span></div>
+  </div>
+</section>
+
+<section class="paper" id="how">
+  <div class="wrap sec">
+    <h2 lang-zh>三步，一起跨年</h2><h2 lang-en>Three steps to midnight</h2>
+    <p class="h2-en" lang-zh>How it works</p><p class="h2-en" lang-en>No app, no sign-up. It all happens in WeChat.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="art"><img src="nian.png" alt=""><span class="bubble" lang-zh>叫朋友来放烟花吧</span><span class="bubble" lang-en>Invite your friends!</span></div>
+        <h3 lang-zh>建夜空，发邀请</h3><h3 lang-en>Make a sky, invite</h3>
+        <p lang-zh>起个名字，就有了一片自己的夜空。复制邀请，发到微信群或私聊。</p>
+        <p lang-en>Pick a name and your sky is ready. Copy the invitation into a WeChat group or chat.</p>
+        <p class="en">Create a sky and send the invite in WeChat.</p>
+      </div>
+      <div class="step">
+        <div class="art"><img src="tubes/jing.png" alt=""><img src="tubes/lian.png" alt=""><img src="tubes/yun.png" alt=""></div>
+        <h3 lang-zh>朋友放一支烟花</h3><h3 lang-en>Friends leave a firework</h3>
+        <p lang-zh>朋友选一个烟花筒、一种炸开的形状，写一句祝福，生成一条礼物链接发回给你。</p>
+        <p lang-en>Each friend picks a tube and a burst shape, writes a wish, and sends you back a gift link.</p>
+        <p class="en">Friends pick a firework, write a wish and send a gift link back.</p>
+      </div>
+      <div class="step">
+        <div class="art"><img src="tubes/zhu.png" alt=""><img src="tubes/mei.png" alt=""><span class="lock">封</span></div>
+        <h3 lang-zh>零点，亲手点燃</h3><h3 lang-en>Light them at midnight</h3>
+        <p lang-zh>零点前仓库里只看得到烟花筒。北京时间元旦一到，按住点燃，烟花炸开，祝福才出现。</p>
+        <p lang-en>Until midnight you only see the tubes. When the New Year arrives, hold to light each one and its wish appears.</p>
+        <p class="en">Sealed until midnight, then hold to light and read each wish.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap sec" style="padding-top: 0">
+    <div class="why">
+      <div><b lang-zh>不用下载，不用注册</b><b lang-en>No app, no account</b>
+        <p lang-zh>一个网页就够了。在微信里点开链接就能放烟花。</p><p lang-en>It's just a web page. Tap a link in WeChat and you're in.</p></div>
+      <div><b lang-zh>祝福只走微信</b><b lang-en>Wishes travel in links</b>
+        <p lang-zh>没有服务器、没有数据库。祝福藏在链接 # 后面，只会去朋友发给的那个人。</p><p lang-en>There is no server. Each wish is packed after the # of a link, which browsers never send anywhere.</p></div>
+      <div><b lang-zh>零点前谁也看不到</b><b lang-en>Sealed until midnight</b>
+        <p lang-zh>主人也看不到是谁送的、写了什么。等元旦那一刻，才是惊喜。</p><p lang-en>Even the owner can't see who sent what until the New Year. The surprise is the point.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="ink">
+  <div class="wrap sec">
+    <h2 lang-zh>先看一眼</h2><h2 lang-en>Try it first</h2>
+    <p class="h2-en" lang-zh>Not ready to make a sky? Try these.</p><p class="h2-en" lang-en>Two ways to see the whole thing before New Year's Eve.</p>
+    <div class="demo-row">
+      <a class="card" href="play.html"><b lang-zh>3 分钟试玩</b><b lang-en>3-minute trial sky</b>
+        <p lang-zh>在游戏里点“3 分钟试玩”，夜空 3 分钟后就开放。自己当主人也当朋友，把整套玩一遍。</p>
+        <p lang-en>In the game, tap “3 分钟试玩”. Your sky opens 3 minutes later, so you can play owner and friend and see the whole flow.</p>
+        <span lang-zh>开始试玩 →</span><span lang-en>Start a trial →</span></a>
+      <a class="card" href="final/"><b lang-zh>完整演示</b><b lang-en>Full demo</b>
+        <p lang-zh>自动循环一遍：朋友放烟花、零点翻黄历、点燃、炸开、看祝福。还能切换主人和朋友视角。</p>
+        <p lang-en>Watch the whole story loop: friends add fireworks, the calendar turns, you light them and read the wishes.</p>
+        <span lang-zh>看演示 →</span><span lang-en>Watch the demo →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap final">
+  <h2 lang-zh>今年跨年，<br>让朋友的话在你的夜空里炸开</h2>
+  <h2 lang-en>This New Year,<br>let your friends' words light up your sky</h2>
+  <p lang-zh>夜空在北京时间 2027 年元旦零点开放，零点后 24 小时内还能收烟花。</p>
+  <p lang-en>Skies open at midnight Beijing time on January 1, 2027, and keep taking fireworks for 24 hours after.</p>
+  <a class="btn" href="play.html"><span lang-zh>建我的夜空</span><span lang-en>Make my sky</span></a>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span lang-zh>Ricky Zhao · NYU CSCI-UA 1 期末项目 · 木版年画风格</span><span lang-en>Ricky Zhao · NYU CSCI-UA 1 final project · Woodblock-print style</span>
+    <span><a href="final/">演示 Demo</a> · <a href="en/">English demo</a></span>
+  </div>
+</footer>
 
 <script>
-  const frames = [...document.querySelectorAll('iframe')];
-  const send = (m) => frames.forEach((f) => { try { f.contentWindow.postMessage(Object.assign({ type: 'sky' }, m), '*'); } catch (e) {} });
-  const demoBtn = document.getElementById('demo');
-  const state = { view: 'owner', after: false };
-  function paint(demo) {
-    demoBtn.classList.toggle('on', demo);
-    document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('on', !demo && b.dataset.view === state.view));
-    document.querySelectorAll('[data-after]').forEach((b) => b.classList.toggle('on', !demo && (b.dataset.after === '1') === state.after));
+  // English / Chinese toggle, remembered for this visitor
+  const langBtn = document.getElementById('lang');
+  function setLang(en) {
+    document.body.classList.toggle('en', en);
+    document.documentElement.lang = en ? 'en' : 'zh-CN';
+    langBtn.textContent = en ? '中文' : 'English';
+    try { localStorage.setItem('newyearsky.lang', en ? 'en' : 'zh'); } catch (e) {}
   }
-  frames.forEach((f) => f.addEventListener('load', () => { try { f.contentWindow.postMessage({ type: 'sky', demo: true }, '*'); } catch (e) {} }));
-  demoBtn.addEventListener('click', () => { send({ demo: true }); paint(true); });
-  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { state.view = b.dataset.view; send({ view: state.view, after: state.after, reset: true }); paint(false); }));
-  document.querySelectorAll('[data-after]').forEach((b) => b.addEventListener('click', () => { state.after = b.dataset.after === '1'; send({ view: state.view, after: state.after, reset: true }); paint(false); }));
-  document.getElementById('many').addEventListener('click', () => { send({ view: state.view, after: state.after, reset: true, count: 26 }); paint(false); });
-  // 手机上点了控制按钮就收起面板，回到夜空
-  const panel = (open) => document.body.classList.toggle('ctl-open', open);
-  document.getElementById('fab').addEventListener('click', () => panel(true));
-  document.getElementById('ctlClose').addEventListener('click', () => panel(false));
-  document.querySelectorAll('.ctl button').forEach((b) => b.addEventListener('click', () => setTimeout(() => panel(false), 150)));
-  addEventListener('message', (e) => { if (e.data && e.data.type === 'sky-demo-stopped') demoBtn.classList.remove('on'); });
-</script>
+  let saved = null;
+  try { saved = localStorage.getItem('newyearsky.lang'); } catch (e) {}
+  setLang(saved ? saved === 'en' : !/^zh/i.test(navigator.language || 'zh'));
+  langBtn.addEventListener('click', () => setLang(!document.body.classList.contains('en')));
 
+  // Countdown to Beijing time 2027-01-01 00:00 (2026-12-31 16:00 UTC)
+  const OPEN = Date.UTC(2026, 11, 31, 16, 0, 0);
+  const count = document.getElementById('count');
+  const pad = (n) => String(n).padStart(2, '0');
+  function tick() {
+    const left = OPEN - Date.now();
+    const en = document.body.classList.contains('en');
+    if (left <= 0) { count.textContent = en ? 'The skies are open. Happy New Year!' : '夜空已经开放，新年快乐！'; return; }
+    const s = Math.floor(left / 1000), d = Math.floor(s / 86400);
+    count.replaceChildren(
+      Object.assign(document.createElement('span'), { textContent: en ? 'Midnight in Beijing in' : '距北京时间元旦零点' }),
+      Object.assign(document.createElement('b'), { textContent: d }), Object.assign(document.createElement('small'), { textContent: en ? 'days' : '天' }),
+      Object.assign(document.createElement('b'), { textContent: `${pad(Math.floor(s % 86400 / 3600))}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}` }));
+  }
+  tick(); setInterval(tick, 1000);
+  langBtn.addEventListener('click', tick);
+
+  // Start the auto-playing story inside the phone
+  const live = document.getElementById('live');
+  live.addEventListener('load', () => { try { live.contentWindow.postMessage({ type: 'sky', demo: true }, '*'); } catch (e) {} });
+</script>
 </body>
 </html>
